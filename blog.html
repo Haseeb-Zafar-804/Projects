@@ -6,7 +6,7 @@
   <title>Inkwell — A Modern Blog</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=Playfair+Display:wght@600;800&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <style>
     /* ============================================================
@@ -21,6 +21,13 @@
       --shadow:0 12px 34px rgba(0,0,0,.42);
       --shadow-sm:0 4px 14px rgba(0,0,0,.28);
       --ring:0 0 0 3px rgba(109,94,252,.28);
+
+      /* Blog theming (per-user overridable) */
+      --blog-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --blog-accent: #6d5efc;
+      --blog-size: 16px;
+      --blog-lh: 1.75;
+      --blog-width: 760px;
     }
     [data-theme="light"]{
       --bg:#f5f7fc; --bg-soft:#ffffff; --card:#ffffff; --card-2:#f1f5fb;
@@ -59,23 +66,39 @@
     .icon-lg{width:26px;height:26px}
 
     /* ============================================================
-       TOP BAR
+       PROFESSIONAL NAVBAR
     ============================================================ */
     .topbar{
       position:sticky;top:0;z-index:60;
-      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-      background:color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      background:color-mix(in srgb, var(--bg) 82%, transparent);
       border-bottom:1px solid var(--border);
     }
-    .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
-    .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;letter-spacing:-.4px;cursor:pointer}
+    .topbar-inner{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:18px;height:70px;
+    }
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;
+      letter-spacing:-.4px;cursor:pointer;flex:0 0 auto}
+    .brand-text{transition:color .2s}
+    .brand:hover .brand-text{color:var(--accent)}
     .brand-mark{
       width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;
       background:linear-gradient(135deg,var(--accent),var(--accent-2));
       box-shadow:0 8px 22px rgba(109,94,252,.42);
     }
     .brand-mark .icon{width:20px;height:20px}
-    .nav-actions{display:flex;align-items:center;gap:9px}
+
+    .nav-links{display:flex;align-items:center;gap:4px;margin-left:8px}
+    .nav-link{
+      padding:9px 15px;border-radius:10px;font-size:14px;font-weight:600;
+      color:var(--muted);cursor:pointer;transition:all .2s ease;
+      white-space:nowrap;
+    }
+    .nav-link:hover{color:var(--text);background:var(--card-2)}
+    .nav-link.active{color:var(--text);background:var(--card-2)}
+
+    .nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 
     /* ============================================================
        BUTTONS
@@ -138,6 +161,7 @@
     }
     .dd-item:hover{background:var(--card-2)}
     .dd-item.danger{color:#f87171}
+    .dd-divider{height:1px;background:var(--border);margin:6px 4px}
 
     /* ============================================================
        VIEWS
@@ -147,7 +171,7 @@
     .view.active{display:block;animation:fadeUp .32s ease}
     @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
-    /* ---- Hero ---- */
+    /* Hero */
     .hero{text-align:center;padding:26px 0 40px}
     .hero-badge{
       display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;
@@ -166,7 +190,7 @@
     .hero p{color:var(--muted);font-size:16.5px;max-width:600px;margin:0 auto 28px}
     .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
-    /* ---- Search bar ---- */
+    /* Search */
     .searchbar{position:relative;max-width:520px;margin:0 auto 34px}
     .searchbar .icon{
       position:absolute;left:16px;top:50%;transform:translateY(-50%);
@@ -180,12 +204,11 @@
     .searchbar input::placeholder{color:var(--muted)}
     .searchbar input:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
 
-    /* ---- Section head ---- */
     .section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
     .section-head h2{font-size:20px;font-weight:700;margin:0;letter-spacing:-.4px;display:flex;align-items:center;gap:9px}
     .section-head h2 .icon{color:var(--accent)}
 
-    /* ---- Post grid ---- */
+    /* Post grid */
     .post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
     .post-card{
       background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
@@ -227,7 +250,6 @@
     .mini-avatar img{width:100%;height:100%;object-fit:cover}
     .meta-sep{margin-left:auto;display:flex;align-items:center;gap:5px}
 
-    /* ---- Empty state ---- */
     .empty{
       text-align:center;padding:70px 24px;border:1px dashed var(--border);
       border-radius:var(--radius);background:var(--card);color:var(--muted);
@@ -236,7 +258,6 @@
     .empty h3{margin:0 0 6px;color:var(--text);font-size:17px}
     .empty p{margin:0 0 20px;font-size:14px}
 
-    /* ---- Skeleton ---- */
     .skeleton{
       background:linear-gradient(90deg,var(--card) 25%,var(--card-2) 37%,var(--card) 63%);
       background-size:400% 100%;animation:shimmer 1.3s ease infinite;border-radius:var(--radius);
@@ -245,15 +266,15 @@
     @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
     .sk-card{height:340px}
 
-    /* ---- Article detail ---- */
-    .article{max-width:760px;margin-inline:auto}
+    /* Article */
+    .article{max-width:var(--blog-width);margin-inline:auto;transition:max-width .25s ease}
     .back-btn{
       display:inline-flex;align-items:center;gap:8px;color:var(--muted);
       background:none;border:none;cursor:pointer;font-size:14px;font-weight:600;
       padding:8px 0;margin-bottom:18px;transition:color .2s ease;
     }
     .back-btn:hover{color:var(--accent)}
-    .article h1{font-size:clamp(26px,4.4vw,40px);line-height:1.16;letter-spacing:-1.1px;margin:0 0 18px;font-weight:800}
+    .article h1{font-size:clamp(26px,4.4vw,40px);line-height:1.16;letter-spacing:-1.1px;margin:0 0 18px;font-weight:800;font-family:var(--blog-font)}
     .article-meta{
       display:flex;align-items:center;gap:12px;flex-wrap:wrap;
       padding-bottom:22px;margin-bottom:26px;border-bottom:1px solid var(--border);
@@ -265,12 +286,32 @@
       height:min(380px,42vw);background:linear-gradient(135deg,var(--accent),var(--accent-2));
     }
     .article-hero img{width:100%;height:100%;object-fit:cover}
-    .article-content{font-size:16.8px;line-height:1.82;color:color-mix(in srgb,var(--text) 88%, var(--muted))}
+    .article-content{
+      font-family:var(--blog-font);
+      font-size:var(--blog-size);
+      line-height:var(--blog-lh);
+      color:color-mix(in srgb,var(--text) 90%, var(--muted));
+    }
     .article-content p{margin:0 0 22px}
+    .article-content h1{font-size:2em;margin:.8em 0 .5em;font-weight:800;line-height:1.2}
+    .article-content h2{font-size:1.5em;margin:.8em 0 .5em;font-weight:700;line-height:1.25}
+    .article-content h3{font-size:1.2em;margin:.8em 0 .5em;font-weight:700;line-height:1.3}
+    .article-content ul,.article-content ol{padding-left:26px;margin:0 0 22px}
+    .article-content ul.rte-checklist{list-style:none;padding-left:0}
+    .article-content li[data-check]{display:flex;gap:8px;align-items:flex-start;margin:4px 0;list-style:none}
+    .article-content blockquote{
+      margin:22px 0;padding:14px 22px;border-left:4px solid var(--blog-accent);
+      background:var(--card);border-radius:0 12px 12px 0;
+      color:var(--muted);font-style:italic;font-size:1.05em;
+    }
+    .article-content a{color:var(--blog-accent);text-decoration:underline;text-underline-offset:3px}
+    .article-content mark{background:rgba(253,224,71,.45);color:inherit;padding:1px 4px;border-radius:4px}
+    .article-content img{max-width:100%;border-radius:10px;margin:14px 0}
+    .article-content code{background:var(--card-2);padding:2px 6px;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:.9em}
     .article-actions{display:flex;gap:10px;margin-top:34px;padding-top:22px;border-top:1px solid var(--border)}
 
-    /* ---- Editor ---- */
-    .editor{max-width:820px;margin-inline:auto}
+    /* Editor */
+    .editor{max-width:880px;margin-inline:auto}
     .editor-head{margin-bottom:26px}
     .editor-head h1{font-size:26px;letter-spacing:-.8px;margin:0 0 6px;font-weight:800}
     .editor-head p{margin:0;color:var(--muted);font-size:14px}
@@ -290,13 +331,106 @@
     }
     .field input::placeholder,.field textarea::placeholder{color:var(--muted)}
     .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
-    .field textarea{min-height:260px;line-height:1.7;font-family:inherit}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
     .checkbox{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--muted);font-weight:500}
     .checkbox input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
     .editor-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:26px;flex-wrap:wrap}
 
-    /* ---- Auth ---- */
+    /* ============================================================
+       RICH TEXT EDITOR
+    ============================================================ */
+    .rte{
+      border:1px solid var(--border);border-radius:12px;overflow:hidden;
+      background:var(--bg-soft);transition:border-color .2s, box-shadow .2s;
+    }
+    .rte:focus-within{border-color:var(--accent);box-shadow:var(--ring)}
+    .rte-toolbar{
+      display:flex;flex-wrap:wrap;align-items:center;gap:2px;
+      padding:8px;background:var(--card-2);border-bottom:1px solid var(--border);
+    }
+    .rte-toolbar button{
+      min-width:34px;height:34px;padding:0 8px;border:none;border-radius:8px;
+      background:transparent;color:var(--text);cursor:pointer;font-size:15px;
+      transition:background .15s;display:grid;place-items:center;
+    }
+    .rte-toolbar button:hover{background:var(--card)}
+    .rte-toolbar button.active{background:var(--accent);color:#fff}
+    .rte-sep{width:1px;height:22px;background:var(--border);margin:0 4px}
+    .rte-select{
+      height:34px;padding:0 8px;border-radius:8px;
+      background:transparent;border:1px solid var(--border);
+      color:var(--text);font-size:13px;cursor:pointer;
+    }
+    .rte-content{
+      min-height:260px;padding:18px;outline:none;
+      line-height:1.75;font-size:15.5px;
+    }
+    .rte-content:empty::before{
+      content:attr(data-placeholder);color:var(--muted);pointer-events:none;
+    }
+    .rte-content h1{font-size:26px;margin:.6em 0 .4em;font-weight:800}
+    .rte-content h2{font-size:21px;margin:.6em 0 .4em;font-weight:700}
+    .rte-content h3{font-size:17px;margin:.6em 0 .4em;font-weight:700}
+    .rte-content p{margin:0 0 14px}
+    .rte-content blockquote{
+      margin:14px 0;padding:10px 18px;border-left:4px solid var(--accent);
+      background:var(--card);border-radius:0 10px 10px 0;
+      color:var(--muted);font-style:italic;
+    }
+    .rte-content ul,.rte-content ol{padding-left:26px;margin:0 0 14px}
+    .rte-content ul.rte-checklist{list-style:none;padding-left:0}
+    .rte-content li[data-check]{display:flex;gap:8px;align-items:flex-start;margin:4px 0;list-style:none}
+    .rte-content a{color:var(--accent);text-decoration:underline}
+    .rte-content mark{background:rgba(253,224,71,.45);color:inherit;padding:1px 4px;border-radius:4px}
+
+    .emoji-pop{
+      position:absolute;z-index:300;background:var(--card);border:1px solid var(--border);
+      border-radius:12px;padding:10px;box-shadow:var(--shadow);
+      display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-width:340px;
+    }
+    .emoji-pop button{
+      width:34px;height:34px;font-size:20px;border:none;background:transparent;
+      border-radius:8px;cursor:pointer;
+    }
+    .emoji-pop button:hover{background:var(--card-2)}
+
+    /* ============================================================
+       MODALS
+    ============================================================ */
+    .modal-backdrop{
+      position:fixed;inset:0;z-index:150;
+      background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+      display:grid;place-items:center;padding:20px;
+      animation:fadeIn .2s ease;
+    }
+    .modal-backdrop.hidden{display:none}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal{
+      width:min(520px,100%);max-height:90vh;overflow-y:auto;
+      background:var(--card);border:1px solid var(--border);
+      border-radius:20px;box-shadow:var(--shadow);
+      animation:welcomePop .3s cubic-bezier(.2,.9,.3,1.2);
+    }
+    .modal-head{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:22px 26px;border-bottom:1px solid var(--border);
+    }
+    .modal-head h3{margin:0;font-size:18px;font-weight:800}
+    .modal-body{padding:22px 26px}
+    .modal-foot{
+      display:flex;gap:10px;justify-content:flex-end;
+      padding:18px 26px;border-top:1px solid var(--border);
+    }
+    .input{
+      width:100%;padding:12px 15px;border-radius:10px;
+      background:var(--bg-soft);border:1px solid var(--border);color:var(--text);
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .input:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+
+    /* ============================================================
+       AUTH
+    ============================================================ */
     .auth-wrap{min-height:calc(100vh - 210px);display:grid;place-items:center;padding:10px 0}
     .auth-card{
       width:min(940px,100%);display:grid;grid-template-columns:1fr 1fr;
@@ -361,7 +495,7 @@
     .auth-foot{text-align:center;font-size:13.2px;color:var(--muted);margin-top:20px}
     .auth-foot button{background:none;border:none;color:var(--accent);font-weight:600;cursor:pointer;font-size:13.2px}
 
-    /* ---- Profile ---- */
+    /* Profile */
     .profile-head{
       display:flex;align-items:center;gap:20px;padding:28px;margin-bottom:30px;
       background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
@@ -389,7 +523,76 @@
     .stat b{display:block;font-size:20px;font-weight:800;letter-spacing:-.5px}
     .stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
 
-    /* ---- Toast ---- */
+    /* Share banner */
+    .share-banner{
+      display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+      padding:16px 20px;border-radius:14px;margin-bottom:26px;
+      background:linear-gradient(135deg, rgba(109,94,252,.12), rgba(168,85,247,.08));
+      border:1px solid rgba(109,94,252,.24);
+    }
+    .share-banner .icon{color:var(--accent);width:22px;height:22px;flex:0 0 auto}
+    .share-banner .info{flex:1;min-width:180px}
+    .share-banner .info b{display:block;font-size:14.5px;margin-bottom:2px}
+    .share-banner .info span{font-size:12.5px;color:var(--muted);word-break:break-all}
+    .share-banner .copy-btn{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;
+      background:var(--card);border:1px solid var(--border);color:var(--text);
+      cursor:pointer;transition:all .2s ease;
+    }
+    .share-banner .copy-btn:hover{border-color:var(--accent);background:var(--card-2)}
+
+    /* Avatar picker */
+    .avatar-picker{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+    .avatar-preview{
+      width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:#fff;font-size:28px;font-weight:800;overflow:hidden;flex:0 0 auto;
+      box-shadow:0 8px 24px rgba(109,94,252,.36);
+      border:3px solid var(--border);
+    }
+    .avatar-preview img{width:100%;height:100%;object-fit:cover}
+    .avatar-info{flex:1;min-width:0}
+    .avatar-info p{margin:0 0 8px;color:var(--muted);font-size:13px;line-height:1.5}
+
+    /* Slug input */
+    .slug-input-wrap{
+      display:flex;align-items:stretch;
+      border-radius:var(--radius-sm);border:1px solid var(--border);
+      background:var(--bg-soft);overflow:hidden;
+      transition:border-color .2s ease, box-shadow .2s ease;
+    }
+    .slug-input-wrap:focus-within{border-color:var(--accent);box-shadow:var(--ring)}
+    .slug-prefix{
+      padding:13px 12px 13px 16px;color:var(--muted);
+      display:flex;align-items:center;
+      border-right:1px solid var(--border);background:var(--card-2);
+      font-weight:600;white-space:nowrap;font-size:13px;
+    }
+    .slug-input-wrap input{
+      border:none;background:transparent;flex:1;padding-left:10px;border-radius:0;
+    }
+    .slug-input-wrap input:focus{box-shadow:none;border:none;outline:none}
+    .slug-status{
+      padding:0 14px;display:flex;align-items:center;gap:6px;
+      font-size:12px;font-weight:600;white-space:nowrap;
+      color:var(--muted);min-width:88px;justify-content:flex-end;
+    }
+    .slug-status.ok{color:var(--success)}
+    .slug-status.bad{color:var(--danger)}
+
+    /* Color row (customize) */
+    .color-row{display:flex;gap:10px;align-items:center}
+    .color-row input[type="color"]{
+      width:52px;height:44px;border-radius:10px;border:1px solid var(--border);
+      background:var(--bg-soft);padding:3px;cursor:pointer;flex:0 0 auto;
+    }
+    .color-row .input{flex:1}
+    .field input[type="range"]{
+      width:100%;accent-color:var(--accent);padding:0;height:6px;
+    }
+
+    /* Toast */
     .toast{
       position:fixed;bottom:26px;right:26px;z-index:200;
       display:flex;align-items:center;gap:11px;
@@ -404,7 +607,7 @@
     .toast.success .icon{color:var(--success)}
     .toast.error .icon{color:var(--danger)}
 
-    /* ---- Footer ---- */
+    /* Footer */
     footer{
       border-top:1px solid var(--border);padding:26px 0;position:relative;z-index:1;
       color:var(--muted);font-size:13.2px;
@@ -414,9 +617,7 @@
     .footer-inner .brand-mark{width:30px;height:30px;border-radius:9px}
     .footer-inner .brand-mark .icon{width:15px;height:15px}
 
-    /* ============================================================
-       WELCOME / CONFETTI
-    ============================================================ */
+    /* Welcome / confetti */
     .welcome-wrap{
       min-height:calc(100vh - 140px);
       display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -443,169 +644,19 @@
     }
 
     /* ============================================================
-       ONBOARDING WIZARD
-    ============================================================ */
-    .wizard-wrap{
-      min-height:calc(100vh - 140px);
-      display:flex;flex-direction:column;align-items:center;justify-content:center;
-      padding:40px 20px;
-    }
-    .wizard-card{
-      width:min(720px,100%);background:var(--card);border:1px solid var(--border);
-      border-radius:24px;box-shadow:var(--shadow);overflow:hidden;
-      animation:welcomePop .45s cubic-bezier(.2,.9,.3,1.2);
-    }
-    .wizard-head{
-      padding:32px 36px 22px;border-bottom:1px solid var(--border);
-      background:linear-gradient(135deg, rgba(109,94,252,.08), rgba(168,85,247,.06));
-    }
-    .wizard-head h1{font-size:clamp(22px,3.5vw,28px);letter-spacing:-.9px;margin:0 0 6px;font-weight:800}
-    .wizard-head p{margin:0;color:var(--muted);font-size:14px}
-    .wizard-steps{
-      display:flex;align-items:center;justify-content:space-between;
-      padding:22px 36px 0;gap:6px;
-    }
-    .wstep{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
-    .wstep-dot{
-      width:28px;height:28px;border-radius:50%;flex:0 0 auto;
-      display:grid;place-items:center;
-      border:2px solid var(--border);background:var(--bg-soft);
-      color:var(--muted);font-size:12px;font-weight:700;
-      transition:all .3s ease;
-    }
-    .wstep.active .wstep-dot{
-      border-color:var(--accent);
-      background:linear-gradient(135deg,var(--accent),var(--accent-2));
-      color:#fff;box-shadow:0 0 0 4px rgba(109,94,252,.2);
-    }
-    .wstep.done .wstep-dot{border-color:var(--success);background:var(--success);color:#fff}
-    .wstep-label{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .wstep.active .wstep-label{color:var(--text)}
-    .wstep-line{flex:1;height:2px;background:var(--border);margin:0 4px;border-radius:2px;min-width:12px}
-    .wstep.done .wstep-line{background:var(--success)}
-
-    .wizard-body{padding:28px 36px 34px}
-    .wstep-panel{display:none;animation:fadeUp .3s ease}
-    .wstep-panel.active{display:block}
-    .wstep-panel h2{font-size:19px;letter-spacing:-.4px;margin:0 0 6px;font-weight:800}
-    .wstep-panel .hint{margin:0 0 20px;color:var(--muted);font-size:13.5px;line-height:1.6}
-
-    .wizard-field{margin-bottom:18px}
-    .wizard-field label{
-      display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
-      margin-bottom:8px;color:var(--muted);
-    }
-    .wizard-field input,
-    .wizard-field textarea{
-      width:100%;padding:13px 15px;border-radius:var(--radius-sm);
-      background:var(--bg-soft);border:1px solid var(--border);color:var(--text);
-      transition:border-color .2s ease, box-shadow .2s ease;
-    }
-    .wizard-field input::placeholder,
-    .wizard-field textarea::placeholder{color:var(--muted)}
-    .wizard-field input:focus,
-    .wizard-field textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
-    .wizard-field textarea{min-height:140px;line-height:1.7;resize:vertical}
-
-    .slug-input-wrap{
-      display:flex;align-items:stretch;
-      border-radius:var(--radius-sm);border:1px solid var(--border);
-      background:var(--bg-soft);overflow:hidden;
-      transition:border-color .2s ease, box-shadow .2s ease;
-    }
-    .slug-input-wrap:focus-within{border-color:var(--accent);box-shadow:var(--ring)}
-    .slug-prefix{
-      padding:13px 12px 13px 16px;color:var(--muted);
-      display:flex;align-items:center;gap:2px;
-      border-right:1px solid var(--border);background:var(--card-2);
-      font-weight:600;white-space:nowrap;font-size:13px;
-    }
-    .slug-input-wrap input{
-      border:none;background:transparent;flex:1;padding-left:10px;border-radius:0;
-    }
-    .slug-input-wrap input:focus{box-shadow:none;border:none}
-    .slug-status{
-      padding:0 14px;display:flex;align-items:center;gap:6px;
-      font-size:12px;font-weight:600;white-space:nowrap;
-      color:var(--muted);min-width:88px;justify-content:flex-end;
-    }
-    .slug-status.ok{color:var(--success)}
-    .slug-status.bad{color:var(--danger)}
-    .slug-status.checking{color:var(--muted)}
-    .slug-status .icon{width:14px;height:14px}
-    @keyframes spin{to{transform:rotate(360deg)}}
-
-    .avatar-picker{display:flex;align-items:center;gap:18px;margin-bottom:8px}
-    .avatar-preview{
-      width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
-      background:linear-gradient(135deg,var(--accent),var(--accent-2));
-      color:#fff;font-size:28px;font-weight:800;overflow:hidden;flex:0 0 auto;
-      box-shadow:0 8px 24px rgba(109,94,252,.36);
-      border:3px solid var(--border);
-    }
-    .avatar-preview img{width:100%;height:100%;object-fit:cover}
-    .avatar-info{flex:1;min-width:0}
-    .avatar-info p{margin:0 0 8px;color:var(--muted);font-size:13px;line-height:1.5}
-
-    .review-card{
-      background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;
-      padding:18px;margin-bottom:18px;
-    }
-    .review-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
-    .review-row:last-child{border-bottom:none}
-    .review-row .rk{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;min-width:96px;padding-top:2px}
-    .review-row .rv{font-size:14px;font-weight:500;color:var(--text);word-break:break-word;flex:1}
-    .review-row .rv.url{
-      display:inline-flex;align-items:center;gap:6px;
-      padding:5px 10px;border-radius:999px;
-      background:rgba(109,94,252,.12);color:#a99dff;
-      border:1px solid rgba(109,94,252,.28);font-size:13px;
-    }
-    [data-theme="light"] .review-row .rv.url{background:rgba(109,94,252,.1);color:#5b4de0}
-
-    .wizard-actions{
-      display:flex;gap:12px;justify-content:space-between;align-items:center;
-      margin-top:26px;padding-top:22px;border-top:1px solid var(--border);flex-wrap:wrap;
-    }
-    .wizard-actions .right{display:flex;gap:10px;flex-wrap:wrap}
-    .wizard-actions .left{display:flex;gap:10px;flex-wrap:wrap}
-
-    /* ============================================================
-       SHARE BANNER
-    ============================================================ */
-    .share-banner{
-      display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-      padding:16px 20px;border-radius:14px;margin-bottom:26px;
-      background:linear-gradient(135deg, rgba(109,94,252,.12), rgba(168,85,247,.08));
-      border:1px solid rgba(109,94,252,.24);
-    }
-    .share-banner .icon{color:var(--accent);width:22px;height:22px;flex:0 0 auto}
-    .share-banner .info{flex:1;min-width:180px}
-    .share-banner .info b{display:block;font-size:14.5px;margin-bottom:2px}
-    .share-banner .info span{font-size:12.5px;color:var(--muted);word-break:break-all}
-    .share-banner .copy-btn{
-      display:inline-flex;align-items:center;gap:6px;
-      padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;
-      background:var(--card);border:1px solid var(--border);color:var(--text);
-      cursor:pointer;transition:all .2s ease;
-    }
-    .share-banner .copy-btn:hover{border-color:var(--accent);background:var(--card-2)}
-
-    /* ============================================================
        RESPONSIVE
     ============================================================ */
     @media (max-width:900px){
       .auth-card{grid-template-columns:1fr}
       .auth-aside{display:none}
       .auth-main{padding:34px 26px}
-      .wizard-head{padding:26px 24px 18px}
-      .wizard-steps{padding:18px 24px 0}
-      .wizard-body{padding:22px 24px 28px}
-      .wstep-label{display:none}
+    }
+    @media (max-width:820px){
+      .nav-links{display:none}
+      .topbar-inner{height:62px;gap:10px}
+      .brand-text{display:none}
     }
     @media (max-width:720px){
-      .topbar-inner{height:62px}
-      .brand span:last-child{display:none}
       .nav-label{display:none}
       .btn{padding:10px 13px}
       .hero{padding:14px 0 30px}
@@ -616,11 +667,8 @@
       main{padding:22px 0 50px}
       .toast{left:16px;right:16px;bottom:16px;max-width:none}
       .welcome-card{padding:36px 24px}
-      .wizard-actions{flex-direction:column-reverse;align-items:stretch}
-      .wizard-actions .right,.wizard-actions .left{width:100%}
-      .wizard-actions .right{justify-content:flex-end}
-      .review-row{flex-direction:column;gap:4px}
-      .review-row .rk{min-width:0}
+      .editor-actions{flex-direction:column-reverse}
+      .editor-actions .btn{width:100%}
     }
   </style>
 </head>
@@ -736,44 +784,55 @@
       <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
       <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
     </symbol>
-    <symbol id="i-loader" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
-      <line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/>
-      <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
-      <line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
-      <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
-    </symbol>
     <symbol id="i-globe" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
       <circle cx="12" cy="12" r="10"/>
       <line x1="2" y1="12" x2="22" y2="12"/>
       <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
     </symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+      <circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/>
+      <circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/>
+      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </symbol>
+    <symbol id="i-check-square" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+      <polyline points="9 11 12 14 22 4"/>
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+    </symbol>
   </svg>
 
   <!-- ============================================================
-       TOP BAR
+       NAVBAR
   ============================================================ -->
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand" data-nav="home">
         <span class="brand-mark"><svg class="icon"><use href="#i-feather"/></svg></span>
-        <span>Inkwell</span>
+        <span class="brand-text">Inkwell</span>
       </div>
 
-      <nav class="nav-actions">
-        <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+      <nav class="nav-links" id="navLinks">
+        <a class="nav-link active" data-nav="home">Home</a>
+        <a class="nav-link" data-nav="explore">Explore</a>
+        <a class="nav-link hidden" id="navMyBlog" data-nav="profile">My Blog</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="navSearchBtn" title="Search">
+          <svg class="icon"><use href="#i-search"/></svg>
+        </button>
+        <button class="icon-btn" id="themeToggle" title="Toggle theme">
           <svg class="icon" id="themeIcon"><use href="#i-moon"/></svg>
         </button>
-
-        <button class="btn btn-ghost hidden" id="navHome" data-nav="home">
-          <svg class="icon"><use href="#i-home"/></svg><span class="nav-label">Home</span>
+        <button class="btn btn-primary btn-sm hidden" id="navWrite">
+          <svg class="icon icon-sm"><use href="#i-plus"/></svg>
+          <span class="nav-label">Write</span>
         </button>
-
-        <button class="btn btn-primary hidden" id="navWrite">
-          <svg class="icon"><use href="#i-plus"/></svg><span class="nav-label">Write</span>
-        </button>
-
-        <button class="btn btn-ghost" id="navSignIn" data-nav="auth">
-          <svg class="icon"><use href="#i-log-in"/></svg><span class="nav-label">Sign in</span>
+        <button class="btn btn-ghost btn-sm" id="navSignIn" data-nav="auth">
+          <svg class="icon icon-sm"><use href="#i-log-in"/></svg>
+          <span class="nav-label">Sign in</span>
         </button>
 
         <div class="user-menu hidden" id="userMenu">
@@ -784,14 +843,24 @@
               <div class="dd-mail" id="ddMail">user@mail.com</div>
             </div>
             <button class="dd-item" data-nav="profile">
-              <svg class="icon icon-sm"><use href="#i-user"/></svg> My profile
+              <svg class="icon icon-sm"><use href="#i-user"/></svg> My Blog
             </button>
-            <button class="dd-item" id="btnLogout">
+            <button class="dd-item" data-nav="myposts">
+              <svg class="icon icon-sm"><use href="#i-book"/></svg> My Articles
+            </button>
+            <button class="dd-item" id="btnCustomize">
+              <svg class="icon icon-sm"><use href="#i-palette"/></svg> Customize Blog
+            </button>
+            <button class="dd-item" id="btnEditProfile">
+              <svg class="icon icon-sm"><use href="#i-edit"/></svg> Edit Profile
+            </button>
+            <div class="dd-divider"></div>
+            <button class="dd-item danger" id="btnLogout">
               <svg class="icon icon-sm"><use href="#i-log-out"/></svg> Sign out
             </button>
           </div>
         </div>
-      </nav>
+      </div>
     </div>
   </header>
 
@@ -801,12 +870,12 @@
   <main>
     <div class="container">
 
-      <!-- ---------- HOME ---------- -->
+      <!-- HOME -->
       <section class="view active" id="view-home">
         <div class="hero">
           <div class="hero-badge"><span class="dot"></span> Powered by Supabase</div>
           <h1>Stories worth <span class="grad">reading</span>,<br />ideas worth sharing.</h1>
-          <p>A minimal, modern publishing platform. Write in markdown-friendly plain text, publish instantly, and reach your readers.</p>
+          <p>A minimal, modern publishing platform. Write in a beautiful rich editor, publish instantly, and reach your readers.</p>
           <div class="hero-actions">
             <button class="btn btn-primary" id="heroWrite">
               <svg class="icon"><use href="#i-feather"/></svg> Start writing
@@ -834,12 +903,20 @@
         </div>
       </section>
 
-      <!-- ---------- ARTICLE ---------- -->
+      <!-- EXPLORE (alias of home) -->
+      <section class="view" id="view-explore">
+        <div class="section-head" style="margin-top:6px">
+          <h2><svg class="icon"><use href="#i-search"/></svg> Explore all articles</h2>
+        </div>
+        <div class="post-grid" id="exploreGrid"></div>
+      </section>
+
+      <!-- ARTICLE -->
       <section class="view" id="view-post">
         <div class="article" id="articleBody"></div>
       </section>
 
-      <!-- ---------- PUBLIC PROFILE (viewed by anyone via ?u=slug) ---------- -->
+      <!-- PUBLIC PROFILE -->
       <section class="view" id="view-publicprofile">
         <div id="publicProfileBody"></div>
         <div class="section-head" style="margin-top:30px">
@@ -848,12 +925,12 @@
         <div class="post-grid" id="publicPostGrid"></div>
       </section>
 
-      <!-- ---------- EDITOR ---------- -->
+      <!-- EDITOR -->
       <section class="view" id="view-editor">
         <div class="editor">
           <div class="editor-head">
             <h1 id="editorTitle">Write a new article</h1>
-            <p>Share your thoughts with the world. Content supports plain text with blank-line paragraphs.</p>
+            <p>Share your thoughts — full rich text: headings, lists, quotes, emoji, links and more.</p>
           </div>
 
           <form class="panel" id="postForm" novalidate>
@@ -881,8 +958,36 @@
             </div>
 
             <div class="field">
-              <label for="fContent"><svg class="icon icon-sm"><use href="#i-feather"/></svg> Content *</label>
-              <textarea id="fContent" placeholder="Once upon a time…" required></textarea>
+              <label><svg class="icon icon-sm"><use href="#i-feather"/></svg> Content *</label>
+              <div class="rte" id="rte">
+                <div class="rte-toolbar">
+                  <select class="rte-select" id="rteBlock" title="Paragraph style">
+                    <option value="p">Paragraph</option>
+                    <option value="h1">Heading 1</option>
+                    <option value="h2">Heading 2</option>
+                    <option value="h3">Heading 3</option>
+                    <option value="blockquote">Quote</option>
+                  </select>
+                  <span class="rte-sep"></span>
+                  <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
+                  <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
+                  <button type="button" data-cmd="underline" title="Underline"><u>U</u></button>
+                  <button type="button" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+                  <button type="button" data-cmd="hiliteColor" data-val="#fde68a" title="Highlight">🖍</button>
+                  <span class="rte-sep"></span>
+                  <button type="button" data-cmd="insertUnorderedList" title="Bullet list">•</button>
+                  <button type="button" data-cmd="insertOrderedList" title="Numbered list">1.</button>
+                  <button type="button" id="rteChecklist" title="Checklist">☑</button>
+                  <span class="rte-sep"></span>
+                  <button type="button" data-cmd="formatBlock" data-val="blockquote" title="Quote">❝</button>
+                  <button type="button" id="rteLink" title="Insert link">🔗</button>
+                  <button type="button" id="rteEmoji" title="Emoji">😊</button>
+                  <span class="rte-sep"></span>
+                  <button type="button" data-cmd="removeFormat" title="Clear formatting">⌫</button>
+                </div>
+                <div class="rte-content" id="rteContent" contenteditable="true"
+                     data-placeholder="Start writing your story…"></div>
+              </div>
             </div>
 
             <label class="checkbox">
@@ -901,7 +1006,7 @@
         </div>
       </section>
 
-      <!-- ---------- PROFILE (self) ---------- -->
+      <!-- OWNER PROFILE -->
       <section class="view" id="view-profile">
         <div id="profileBody"></div>
         <div class="section-head" style="margin-top:30px">
@@ -913,7 +1018,18 @@
         <div class="post-grid" id="myPostGrid"></div>
       </section>
 
-      <!-- ---------- AUTH ---------- -->
+      <!-- MY POSTS (alias view for menu) -->
+      <section class="view" id="view-myposts">
+        <div class="section-head" style="margin-top:6px">
+          <h2><svg class="icon"><use href="#i-book"/></svg> My articles</h2>
+          <button class="btn btn-sm btn-primary" id="myPostsWriteBtn">
+            <svg class="icon icon-sm"><use href="#i-plus"/></svg> New article
+          </button>
+        </div>
+        <div class="post-grid" id="myPostsGrid"></div>
+      </section>
+
+      <!-- AUTH -->
       <section class="view" id="view-auth">
         <div class="auth-wrap">
           <div class="auth-card">
@@ -941,7 +1057,6 @@
 
               <div class="form-msg" id="authMsg"></div>
 
-              <!-- LOGIN -->
               <form id="loginForm" novalidate>
                 <div class="input-group">
                   <svg class="icon"><use href="#i-at"/></svg>
@@ -962,7 +1077,6 @@
                 </p>
               </form>
 
-              <!-- SIGNUP -->
               <form id="signupForm" class="hidden" novalidate>
                 <div class="input-group">
                   <svg class="icon"><use href="#i-user"/></svg>
@@ -995,7 +1109,7 @@
         </div>
       </section>
 
-      <!-- ---------- WELCOME (CONFETTI) ---------- -->
+      <!-- WELCOME -->
       <section class="view" id="view-welcome">
         <canvas id="confettiCanvas"></canvas>
         <div class="welcome-wrap">
@@ -1004,146 +1118,8 @@
             <h1>Welcome to <span class="grad">Inkwell</span>!</h1>
             <p>You're all set. Ready to share your first story with the world?<br />Let's make it something great.</p>
             <button class="btn btn-primary" id="welcomeStart">
-              <svg class="icon"><use href="#i-feather"/></svg> Set up my blog
+              <svg class="icon"><use href="#i-feather"/></svg> Start writing
             </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------- ONBOARDING WIZARD ---------- -->
-      <section class="view" id="view-onboarding">
-        <div class="wizard-wrap">
-          <div class="wizard-card">
-            <div class="wizard-head">
-              <h1 id="wizardTitle">Let's set up your blog</h1>
-              <p id="wizardSub">Just a few quick steps and you're ready to publish.</p>
-            </div>
-
-            <div class="wizard-steps" id="wizardSteps">
-              <div class="wstep active" data-step="1">
-                <div class="wstep-dot">1</div>
-                <div class="wstep-label">Identity</div>
-                <div class="wstep-line"></div>
-              </div>
-              <div class="wstep" data-step="2">
-                <div class="wstep-dot">2</div>
-                <div class="wstep-label">Blog URL</div>
-                <div class="wstep-line"></div>
-              </div>
-              <div class="wstep" data-step="3">
-                <div class="wstep-dot">3</div>
-                <div class="wstep-label">About</div>
-                <div class="wstep-line"></div>
-              </div>
-              <div class="wstep" data-step="4">
-                <div class="wstep-dot">4</div>
-                <div class="wstep-label">Review</div>
-              </div>
-            </div>
-
-            <div class="wizard-body">
-              <!-- STEP 1 -->
-              <div class="wstep-panel active" data-panel="1">
-                <h2>Who's blogging?</h2>
-                <p class="hint">Pick a display name and an avatar so readers know who you are.</p>
-
-                <div class="avatar-picker">
-                  <div class="avatar-preview" id="avatarPreview">?</div>
-                  <div class="avatar-info">
-                    <p>Paste an image URL for your avatar — or skip and we'll use your initials.</p>
-                    <input type="url" id="wzAvatar" placeholder="https://…/avatar.jpg" style="width:100%;padding:10px 13px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--border);color:var(--text);" />
-                  </div>
-                </div>
-
-                <div class="wizard-field" style="margin-top:18px">
-                  <label for="wzDisplayName"><svg class="icon icon-sm"><use href="#i-user"/></svg> Display name *</label>
-                  <input id="wzDisplayName" type="text" placeholder="Jane Doe" maxlength="40" />
-                </div>
-
-                <div class="wizard-field">
-                  <label for="wzUsername"><svg class="icon icon-sm"><use href="#i-at"/></svg> Username *</label>
-                  <input id="wzUsername" type="text" placeholder="jane_doe" maxlength="24" />
-                  <p style="margin:6px 0 0;font-size:12px;color:var(--muted)">Letters, numbers, _ . - (3–24 characters)</p>
-                </div>
-              </div>
-
-              <!-- STEP 2 -->
-              <div class="wstep-panel" data-panel="2">
-                <h2>Choose your blog URL</h2>
-                <p class="hint">This is the link you'll share with family and friends. Pick something short and memorable.</p>
-
-                <div class="wizard-field">
-                  <label for="wzSlug"><svg class="icon icon-sm"><use href="#i-globe"/></svg> Blog URL *</label>
-                  <div class="slug-input-wrap">
-                    <span class="slug-prefix">?u=</span>
-                    <input id="wzSlug" type="text" placeholder="jane-doe" maxlength="30" autocomplete="off" spellcheck="false" />
-                    <span class="slug-status" id="slugStatus"></span>
-                  </div>
-                  <p style="margin:6px 0 0;font-size:12px;color:var(--muted)">
-                    Your link will look like:
-                    <b>…/blog.html?u=<span id="slugPreviewInline">jane-doe</span></b>
-                  </p>
-                </div>
-
-                <div class="wizard-field">
-                  <label for="wzBio"><svg class="icon icon-sm"><use href="#i-book"/></svg> Short bio (optional)</label>
-                  <textarea id="wzBio" placeholder="Tell readers a little about yourself…" maxlength="200" style="min-height:100px"></textarea>
-                </div>
-              </div>
-
-              <!-- STEP 3 -->
-              <div class="wstep-panel" data-panel="3">
-                <h2>A little more about you</h2>
-                <p class="hint">These details show up on your profile and help your family recognize your blog.</p>
-
-                <div class="wizard-field">
-                  <label for="wzLocation"><svg class="icon icon-sm"><use href="#i-globe"/></svg> Location (optional)</label>
-                  <input id="wzLocation" type="text" placeholder="Karachi, Pakistan" maxlength="60" />
-                </div>
-
-                <div class="wizard-field">
-                  <label for="wzInterests"><svg class="icon icon-sm"><use href="#i-tag"/></svg> Interests (comma separated)</label>
-                  <input id="wzInterests" type="text" placeholder="writing, cooking, tech" maxlength="100" />
-                </div>
-
-                <div class="wizard-field">
-                  <label for="wzFirstPostTitle"><svg class="icon icon-sm"><use href="#i-feather"/></svg> First post title (optional)</label>
-                  <input id="wzFirstPostTitle" type="text" placeholder="Hello, world!" maxlength="140" />
-                </div>
-
-                <p class="hint" style="margin-top:6px">You can always add or edit posts later.</p>
-              </div>
-
-              <!-- STEP 4 -->
-              <div class="wstep-panel" data-panel="4">
-                <h2>Looking good! 🎉</h2>
-                <p class="hint">Here's what your blog will look like. You can go back and change anything.</p>
-
-                <div class="review-card" id="reviewCard"></div>
-
-                <p class="hint" style="font-size:12.5px;margin-top:6px">
-                  Your shareable link: <b id="reviewUrlText">?u=your-name</b>
-                </p>
-              </div>
-
-              <!-- ACTIONS -->
-              <div class="wizard-actions">
-                <div class="left">
-                  <button type="button" class="btn btn-ghost" id="wzBack" style="visibility:hidden">
-                    <svg class="icon"><use href="#i-arrow-left"/></svg> Back
-                  </button>
-                  <button type="button" class="btn btn-ghost" id="wzSkip">Skip for now</button>
-                </div>
-                <div class="right">
-                  <button type="button" class="btn btn-primary" id="wzNext">
-                    Next <svg class="icon"><use href="#i-arrow-right"/></svg>
-                  </button>
-                  <button type="button" class="btn btn-primary hidden" id="wzFinish">
-                    <svg class="icon"><use href="#i-check"/></svg> Finish setup
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -1152,8 +1128,107 @@
   </main>
 
   <!-- ============================================================
-       FOOTER + TOAST
+       MODALS
   ============================================================ -->
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal-backdrop hidden" id="editProfileModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Edit Profile</h3>
+        <button class="icon-btn" id="closeEditProfile">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="avatar-picker">
+          <div class="avatar-preview" id="epAvatarPreview">?</div>
+          <div class="avatar-info">
+            <p>Avatar image URL — or leave blank to use your initials.</p>
+            <input type="url" id="epAvatarUrl" placeholder="https://…" class="input" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Display name</label>
+          <input type="text" id="epName" class="input" maxlength="40" />
+        </div>
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="epUsername" class="input" maxlength="24" />
+        </div>
+        <div class="field">
+          <label>Blog URL slug</label>
+          <div class="slug-input-wrap">
+            <span class="slug-prefix">?u=</span>
+            <input id="epSlug" maxlength="30" />
+            <span class="slug-status" id="epSlugStatus"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Short bio</label>
+          <textarea id="epBio" class="input" rows="3" maxlength="160" style="resize:vertical"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="cancelEditProfile">Cancel</button>
+        <button class="btn btn-primary" id="saveEditProfile">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMIZE BLOG MODAL -->
+  <div class="modal-backdrop hidden" id="customizeModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🎨 Customize Your Blog</h3>
+        <button class="icon-btn" id="closeCustomize">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Font family</label>
+          <select id="czFont" class="input">
+            <option value="'Inter', sans-serif">Inter (default)</option>
+            <option value="'Merriweather', serif">Merriweather (serif)</option>
+            <option value="'Playfair Display', serif">Playfair Display</option>
+            <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'DM Sans', sans-serif">DM Sans</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Accent color</label>
+          <div class="color-row">
+            <input type="color" id="czAccent" value="#6d5efc" />
+            <input type="text" id="czAccentHex" class="input" value="#6d5efc" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Text size: <b id="czSizeVal">16px</b></label>
+          <input type="range" id="czSize" min="14" max="20" value="16" />
+        </div>
+        <div class="field">
+          <label>Line height: <b id="czLhVal">1.7</b></label>
+          <input type="range" id="czLh" min="1.3" max="2.2" step="0.1" value="1.7" />
+        </div>
+        <div class="field">
+          <label>Content width</label>
+          <select id="czWidth" class="input">
+            <option value="680px">Narrow</option>
+            <option value="760px" selected>Comfortable</option>
+            <option value="900px">Wide</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="czReset">Reset</button>
+        <button class="btn btn-primary" id="czSave">Save style</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER + TOAST -->
   <footer>
     <div class="container footer-inner">
       <div class="brand">
@@ -1172,1155 +1247,1121 @@
   <!-- ============================================================
        APPLICATION SCRIPT
   ============================================================ -->
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    const SUPABASE_URL = 'https://baimniauixmfirjaecdz.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_AZbxsqHmFKAOWhah2f1wVQ_8sWNtMKL';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  /* ---------- SUPABASE ---------- */
+  const SUPABASE_URL      = 'https://baimniauixmfirjaecdz.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_AZbxsqHmFKAOWhah2f1wVQ_8sWNtMKL';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    /* ------------------------------------------------------------
-       PUBLIC BASE URL (your GitHub Pages address)
-    ------------------------------------------------------------ */
-    const SITE_BASE = 'https://haseeb-zafar-804.github.io/Projects/blog.html';
-    const BLOG_SHARE_PREFIX = `${SITE_BASE}?u=`;
+  const SITE_BASE = 'https://haseeb-zafar-804.github.io/Projects/blog.html';
 
-    /* ------------------------------------------------------------
-       HELPERS
-    ------------------------------------------------------------ */
-    const $  = (s, r = document) => r.querySelector(s);
-    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
-      { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
-    ));
-    const initials = (n = '') =>
-      n.trim().split(/[\s_.-]+/).filter(Boolean).slice(0, 2)
-        .map(w => w[0].toUpperCase()).join('') || '?';
-    const fmtDate = (iso) => iso
-      ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-      : '';
-    const readingTime = (t = '') =>
-      Math.max(1, Math.ceil(t.trim().split(/\s+/).filter(Boolean).length / 200));
+  /* ---------- HELPERS ---------- */
+  const $  = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
+    { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+  ));
+  const initials = (n = '') =>
+    n.trim().split(/[\s_.-]+/).filter(Boolean).slice(0, 2)
+      .map(w => w[0].toUpperCase()).join('') || '?';
+  const fmtDate = (iso) => iso
+    ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+    : '';
+  const readingTime = (t = '') =>
+    Math.max(1, Math.ceil(t.trim().split(/\s+/).filter(Boolean).length / 200));
 
-    const gradients = [
-      'linear-gradient(135deg,#6d5efc,#a855f7)',
-      'linear-gradient(135deg,#0ea5e9,#22d3ee)',
-      'linear-gradient(135deg,#f43f5e,#fb923c)',
-      'linear-gradient(135deg,#10b981,#22d3ee)',
-      'linear-gradient(135deg,#8b5cf6,#ec4899)',
-      'linear-gradient(135deg,#f59e0b,#ef4444)'
-    ];
-    const pickGradient = (seed = '') => {
-      let h = 0;
-      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 9973;
-      return gradients[h % gradients.length];
-    };
+  const gradients = [
+    'linear-gradient(135deg,#6d5efc,#a855f7)',
+    'linear-gradient(135deg,#0ea5e9,#22d3ee)',
+    'linear-gradient(135deg,#f43f5e,#fb923c)',
+    'linear-gradient(135deg,#10b981,#22d3ee)',
+    'linear-gradient(135deg,#8b5cf6,#ec4899)',
+    'linear-gradient(135deg,#f59e0b,#ef4444)'
+  ];
+  const pickGradient = (seed = '') => {
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 9973;
+    return gradients[h % gradients.length];
+  };
 
-    let toastTimer;
-    function toast(message, type = 'success') {
-      const el = $('#toast');
-      $('#toastText').textContent = message;
-      el.classList.remove('success', 'error');
-      el.classList.add('show', type);
-      $('use', el).setAttribute('href', type === 'error' ? '#i-alert' : '#i-check');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+  let toastTimer;
+  function toast(message, type = 'success') {
+    const el = $('#toast');
+    $('#toastText').textContent = message;
+    el.classList.remove('success', 'error');
+    el.classList.add('show', type);
+    $('use', el).setAttribute('href', type === 'error' ? '#i-alert' : '#i-check');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+  }
+
+  /* ---------- STATE ---------- */
+  const state = {
+    user: null,
+    profile: null,
+    posts: [],
+    view: 'home',
+    authTab: 'login',
+    authInProgress: false
+  };
+
+  /* ---------- WELCOME GUARD ---------- */
+  const WELCOME_KEY = 'inkwell-welcome-shown';
+  const markWelcomeShown    = () => { try { sessionStorage.setItem(WELCOME_KEY, '1'); } catch {} };
+  const welcomeAlreadyShown = () => { try { return sessionStorage.getItem(WELCOME_KEY) === '1'; } catch { return false; } };
+  const resetWelcomeFlag    = () => { try { sessionStorage.removeItem(WELCOME_KEY); } catch {} };
+
+  /* ---------- THEME ---------- */
+  const THEME_KEY = 'inkwell-theme';
+  function applyTheme(mode) {
+    document.documentElement.setAttribute('data-theme', mode);
+    $('#themeIcon use').setAttribute('href', mode === 'dark' ? '#i-moon' : '#i-sun');
+    try { localStorage.setItem(THEME_KEY, mode); } catch {}
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+  $('#themeToggle').addEventListener('click', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- BLOG THEME (per-user) ---------- */
+  const DEFAULT_THEME = {
+    font: "'Inter', sans-serif", accent: '#6d5efc',
+    size: 16, lineHeight: 1.7, width: '760px'
+  };
+  function applyBlogTheme(theme) {
+    const t = { ...DEFAULT_THEME, ...(theme || {}) };
+    const root = document.documentElement;
+    root.style.setProperty('--blog-font', t.font);
+    root.style.setProperty('--blog-accent', t.accent);
+    root.style.setProperty('--blog-size', t.size + 'px');
+    root.style.setProperty('--blog-lh', t.lineHeight);
+    root.style.setProperty('--blog-width', t.width);
+  }
+
+  /* ---------- ROUTER ---------- */
+  function show(view) {
+    // Auth guard: logged-in users never see the auth page
+    if (view === 'auth' && state.user) {
+      view = 'home';
     }
+    state.view = view;
+    $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${view}`));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    renderNav();
+    if (view === 'welcome') setTimeout(() => launchConfetti(), 200);
+    if (view === 'explore') renderExplore();
+    if (view === 'myposts') renderMyPosts();
+  }
 
-    /* ------------------------------------------------------------
-       STATE
-    ------------------------------------------------------------ */
-    const state = {
-      user: null,
-      profile: null,
-      posts: [],
-      view: 'home',
-      authTab: 'login',
-      authInProgress: false,
-      wizardStep: 1,
-      wizardData: {
-        displayName: '', username: '', avatarUrl: '', slug: '',
-        bio: '', location: '', interests: '', firstPostTitle: ''
-      }
-    };
-
-    /* ------------------------------------------------------------
-       WELCOME GUARD
-    ------------------------------------------------------------ */
-    const WELCOME_KEY = 'inkwell-welcome-shown';
-    const markWelcomeShown    = () => { try { sessionStorage.setItem(WELCOME_KEY, '1'); } catch {} };
-    const welcomeAlreadyShown = () => { try { return sessionStorage.getItem(WELCOME_KEY) === '1'; } catch { return false; } };
-    const resetWelcomeFlag    = () => { try { sessionStorage.removeItem(WELCOME_KEY); } catch {} };
-
-    /* ------------------------------------------------------------
-       THEME
-    ------------------------------------------------------------ */
-    const THEME_KEY = 'inkwell-theme';
-    function applyTheme(mode) {
-      document.documentElement.setAttribute('data-theme', mode);
-      $('#themeIcon use').setAttribute('href', mode === 'dark' ? '#i-moon' : '#i-sun');
-      try { localStorage.setItem(THEME_KEY, mode); } catch {}
-    }
-    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
-    $('#themeToggle').addEventListener('click', () => {
-      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
-
-    /* ------------------------------------------------------------
-       ROUTER
-    ------------------------------------------------------------ */
-    function show(view) {
-      state.view = view;
-      $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${view}`));
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      renderNav();
-      if (view === 'welcome') setTimeout(() => launchConfetti(), 200);
-    }
-
-    document.addEventListener('click', (e) => {
-      const navEl = e.target.closest('[data-nav]');
-      if (navEl) {
-        e.preventDefault();
-        const target = navEl.dataset.nav;
-        if (target === 'profile' && !state.user) return show('auth');
-        closeDropdown();
-        show(target);
-        if (target === 'profile') loadProfile();
-      }
-    });
-
-    /* ------------------------------------------------------------
-       NAVBAR
-    ------------------------------------------------------------ */
-    function renderNav() {
-      const loggedIn = !!state.user;
-      $('#navSignIn').classList.toggle('hidden', loggedIn);
-      $('#navWrite').classList.toggle('hidden', !loggedIn);
-      $('#navHome').classList.toggle('hidden', !loggedIn);
-      $('#userMenu').classList.toggle('hidden', !loggedIn);
-
-      if (loggedIn) {
-        const name = state.profile?.username || state.user.email?.split('@')[0] || 'user';
-        const btn = $('#avatarBtn');
-        if (state.profile?.avatar_url) {
-          btn.innerHTML = `<img src="${esc(state.profile.avatar_url)}" alt="${esc(name)}" />`;
-        } else {
-          btn.textContent = initials(name);
-        }
-        $('#ddName').textContent = name;
-        $('#ddMail').textContent = state.user.email || '';
-      }
-    }
-
-    function closeDropdown() { $('#dropdown')?.classList.remove('open'); }
-    $('#avatarBtn')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      $('#dropdown').classList.toggle('open');
-    });
-    document.addEventListener('click', closeDropdown);
-
-    /* ------------------------------------------------------------
-       AUTH UI
-    ------------------------------------------------------------ */
-    function setAuthTab(tab) {
-      state.authTab = tab;
-      $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-      $('#loginForm').classList.toggle('hidden', tab !== 'login');
-      $('#signupForm').classList.toggle('hidden', tab !== 'signup');
-      $('#authTitle').textContent = tab === 'login' ? 'Welcome back' : 'Create your account';
-      $('#authSub').textContent = tab === 'login'
-        ? 'Sign in with your username or email to continue.'
-        : 'Join Inkwell and start publishing in seconds.';
-      hideMsg();
-    }
-
-    $$('.tab').forEach(t => t.addEventListener('click', () => setAuthTab(t.dataset.tab)));
-    $$('[data-switch]').forEach(b => b.addEventListener('click', () => setAuthTab(b.dataset.switch)));
-
-    function showMsg(text, type = 'error') {
-      const el = $('#authMsg');
-      el.textContent = text;
-      el.className = `form-msg show ${type}`;
-    }
-    function hideMsg() { $('#authMsg').className = 'form-msg'; }
-
-    $$('[data-peek]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.dataset.peek);
-        const isPw = input.type === 'password';
-        input.type = isPw ? 'text' : 'password';
-        btn.querySelector('use').setAttribute('href', isPw ? '#i-eye-off' : '#i-eye');
-      });
-    });
-
-    /* ------------------------------------------------------------
-       ENSURE PROFILE
-    ------------------------------------------------------------ */
-    async function ensureProfile(user) {
-      if (!user) return null;
-      const { data } = await supabase.from('profiles')
-        .select('*').eq('id', user.id).maybeSingle();
-      if (data) return data;
-
-      const fallbackName = (
-        user.user_metadata?.username ||
-        user.email?.split('@')[0] ||
-        'user_' + user.id.slice(0, 8)
-      ).replace(/[^a-zA-Z0-9_.-]/g, '');
-
-      const { data: created, error: insertErr } = await supabase
-        .from('profiles')
-        .insert({ id: user.id, username: fallbackName, blog_slug: fallbackName.toLowerCase() })
-        .select().maybeSingle();
-
-      if (insertErr && insertErr.code === '23505') {
-        const suffix = Math.floor(Math.random() * 9999);
-        const { data: retry } = await supabase
-          .from('profiles')
-          .insert({ id: user.id, username: `${fallbackName}${suffix}`, blog_slug: `${fallbackName}${suffix}` })
-          .select().maybeSingle();
-        return retry;
-      }
-      return created;
-    }
-
-    /* ------------------------------------------------------------
-       SYNC USER
-    ------------------------------------------------------------ */
-    async function syncUser(user) {
-      state.user = user;
-      if (!user) { state.profile = null; renderNav(); return; }
-      state.profile = await ensureProfile(user);
-      renderNav();
-    }
-
-    /* ------------------------------------------------------------
-       LOGIN
-    ------------------------------------------------------------ */
-    $('#loginForm').addEventListener('submit', async (e) => {
+  document.addEventListener('click', (e) => {
+    const navEl = e.target.closest('[data-nav]');
+    if (navEl) {
       e.preventDefault();
-      if (state.authInProgress) return;
-      hideMsg();
-
-      const identifier = $('#loginIdentifier').value.trim();
-      const password = $('#loginPassword').value;
-      const btn = $('#loginBtn');
-
-      if (!identifier || !password) return showMsg('Please fill in all fields.');
-      if (password.length < 6) return showMsg('Password must be at least 6 characters.');
-
-      state.authInProgress = true;
-      btn.disabled = true;
-      btn.innerHTML = 'Signing in…';
-
-      try {
-        let email = identifier;
-        if (!identifier.includes('@')) {
-          const { data, error } = await supabase.rpc('get_email_by_username', { uname: identifier });
-          if (error) throw new Error('Lookup failed. Please try again.');
-          if (!data) throw new Error('No account found with that username.');
-          email = data;
-        }
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        if (!data.session) throw new Error('Sign-in failed. Please try again.');
-
-        await syncUser(data.session.user);
-
-        if (!welcomeAlreadyShown()) {
-          markWelcomeShown();
-          show('welcome');
-        } else {
-          show('home');
-        }
-        toast('Welcome back!');
-      } catch (err) {
-        showMsg(err.message || 'Unable to sign in.');
-      } finally {
-        state.authInProgress = false;
-        btn.disabled = false;
-        btn.innerHTML = '<svg class="icon"><use href="#i-log-in"/></svg> Sign in';
+      const target = navEl.dataset.nav;
+      if ((target === 'profile' || target === 'myposts') && !state.user) {
+        setAuthTab('login'); show('auth'); return;
       }
-    });
-
-    /* ------------------------------------------------------------
-       SIGNUP
-    ------------------------------------------------------------ */
-    $('#signupForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (state.authInProgress) return;
-      hideMsg();
-
-      const username = $('#suUsername').value.trim();
-      const email = $('#suEmail').value.trim();
-      const password = $('#suPassword').value;
-      const confirm = $('#suConfirm').value;
-      const btn = $('#signupBtn');
-
-      if (!username || !email || !password || !confirm) return showMsg('Please fill in all fields.');
-      if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(username))
-        return showMsg('Username must be 3–24 characters (letters, numbers, _ . -).');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg('Please enter a valid email address.');
-      if (password.length < 6) return showMsg('Password must be at least 6 characters.');
-      if (password !== confirm) return showMsg('Passwords do not match.');
-
-      state.authInProgress = true;
-      btn.disabled = true;
-      btn.innerHTML = 'Creating account…';
-
-      try {
-        const { data: existing } = await supabase
-          .from('profiles').select('id').ilike('username', username).maybeSingle();
-        if (existing) throw new Error('That username is already taken. Try another one.');
-
-        const { data, error } = await supabase.auth.signUp({
-          email, password,
-          options: { data: { username } }
-        });
-        if (error) throw error;
-
-        if (!data.session) {
-          $('#signupForm').reset();
-          setAuthTab('login');
-          showMsg('Account created. Please sign in with the same email and password.', 'success');
-          toast('Account created — please sign in');
-          return;
-        }
-
-        await syncUser(data.session.user);
-
-        if (!welcomeAlreadyShown()) {
-          markWelcomeShown();
-          show('welcome');
-        } else {
-          show('home');
-        }
-        toast('Account created — welcome to Inkwell!');
-        $('#signupForm').reset();
-      } catch (err) {
-        showMsg(err.message || 'Unable to create account.');
-      } finally {
-        state.authInProgress = false;
-        btn.disabled = false;
-        btn.innerHTML = '<svg class="icon"><use href="#i-user"/></svg> Create account';
-      }
-    });
-
-    /* ------------------------------------------------------------
-       LOGOUT
-    ------------------------------------------------------------ */
-    $('#btnLogout').addEventListener('click', async () => {
-      await supabase.auth.signOut();
-      resetWelcomeFlag();
       closeDropdown();
-      toast('Signed out');
-      // Clear ?u= from URL
-      history.replaceState(null, '', window.location.pathname);
-      show('home');
+      show(target);
+      if (target === 'profile') loadProfile();
+    }
+  });
+
+  /* ---------- NAVBAR ---------- */
+  function renderNav() {
+    const loggedIn = !!state.user;
+    $('#navSignIn').classList.toggle('hidden', loggedIn);
+    $('#navWrite').classList.toggle('hidden', !loggedIn);
+    $('#userMenu').classList.toggle('hidden', !loggedIn);
+    $('#navMyBlog').classList.toggle('hidden', !loggedIn);
+
+    $$('.nav-link').forEach(l =>
+      l.classList.toggle('active', l.dataset.nav === state.view)
+    );
+
+    if (loggedIn) {
+      const name = state.profile?.username || state.user.email?.split('@')[0] || 'user';
+      const btn = $('#avatarBtn');
+      if (state.profile?.avatar_url) {
+        btn.innerHTML = `<img src="${esc(state.profile.avatar_url)}" alt="${esc(name)}" />`;
+      } else {
+        btn.textContent = initials(name);
+      }
+      $('#ddName').textContent = name;
+      $('#ddMail').textContent = state.user.email || '';
+    }
+  }
+
+  function closeDropdown() { $('#dropdown')?.classList.remove('open'); }
+  $('#avatarBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    $('#dropdown').classList.toggle('open');
+  });
+  document.addEventListener('click', closeDropdown);
+
+  /* ---------- AUTH UI ---------- */
+  function setAuthTab(tab) {
+    state.authTab = tab;
+    $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    $('#loginForm').classList.toggle('hidden', tab !== 'login');
+    $('#signupForm').classList.toggle('hidden', tab !== 'signup');
+    $('#authTitle').textContent = tab === 'login' ? 'Welcome back' : 'Create your account';
+    $('#authSub').textContent = tab === 'login'
+      ? 'Sign in with your username or email to continue.'
+      : 'Join Inkwell and start publishing in seconds.';
+    hideMsg();
+  }
+
+  $$('.tab').forEach(t => t.addEventListener('click', () => setAuthTab(t.dataset.tab)));
+  $$('[data-switch]').forEach(b => b.addEventListener('click', () => setAuthTab(b.dataset.switch)));
+
+  function showMsg(text, type = 'error') {
+    const el = $('#authMsg');
+    el.textContent = text;
+    el.className = `form-msg show ${type}`;
+  }
+  function hideMsg() { $('#authMsg').className = 'form-msg'; }
+
+  $$('[data-peek]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.peek);
+      const isPw = input.type === 'password';
+      input.type = isPw ? 'text' : 'password';
+      btn.querySelector('use').setAttribute('href', isPw ? '#i-eye-off' : '#i-eye');
     });
+  });
 
-    /* ------------------------------------------------------------
-       POSTS LOAD
-    ------------------------------------------------------------ */
-    const POST_SELECT = `
-      id, title, excerpt, content, cover_url, tags, published, created_at, user_id,
-      profiles ( username, blog_slug, avatar_url )
-    `;
+  /* ---------- ENSURE PROFILE ---------- */
+  async function ensureProfile(user) {
+    if (!user) return null;
+    const { data } = await supabase.from('profiles')
+      .select('*').eq('id', user.id).maybeSingle();
+    if (data) return data;
 
-    async function loadPosts() {
-      const { data, error } = await supabase
-        .from('posts').select(POST_SELECT)
-        .eq('published', true)
-        .order('created_at', { ascending: false });
+    const fallbackName = (
+      user.user_metadata?.username ||
+      user.email?.split('@')[0] ||
+      'user_' + user.id.slice(0, 8)
+    ).replace(/[^a-zA-Z0-9_.-]/g, '');
 
-      if (error) {
-        console.error(error);
-        $('#postGrid').innerHTML = emptyState('Could not load posts', error.message, false);
-        return;
-      }
-      state.posts = data || [];
-      renderPostGrid(state.posts);
-      $('#postCount').textContent = `${state.posts.length} post${state.posts.length === 1 ? '' : 's'}`;
+    const { data: created, error: insertErr } = await supabase
+      .from('profiles')
+      .insert({ id: user.id, username: fallbackName, blog_slug: fallbackName.toLowerCase() })
+      .select().maybeSingle();
+
+    if (insertErr && insertErr.code === '23505') {
+      const suffix = Math.floor(Math.random() * 9999);
+      const { data: retry } = await supabase
+        .from('profiles')
+        .insert({ id: user.id, username: `${fallbackName}${suffix}`, blog_slug: `${fallbackName}${suffix}` })
+        .select().maybeSingle();
+      return retry;
     }
+    return created;
+  }
 
-    function emptyState(title, text, showBtn = true) {
-      return `
-        <div class="empty" style="grid-column:1/-1">
-          <svg class="icon"><use href="#i-feather"/></svg>
-          <h3>${esc(title)}</h3>
-          <p>${esc(text)}</p>
-          ${showBtn ? `<button class="btn btn-primary" onclick="window.__inkwellWrite()">
-            <svg class="icon"><use href="#i-plus"/></svg> Write the first article
-          </button>` : ''}
-        </div>`;
-    }
+  /* ---------- SYNC USER ---------- */
+  async function syncUser(user) {
+    state.user = user;
+    if (!user) { state.profile = null; renderNav(); return; }
+    state.profile = await ensureProfile(user);
+    if (state.profile?.blog_theme) applyBlogTheme(state.profile.blog_theme);
+    renderNav();
+  }
 
-    function renderPostGrid(posts) {
-      const grid = $('#postGrid');
-      if (!posts.length) {
-        grid.innerHTML = emptyState('No articles yet', 'Be the first to publish something great on Inkwell.');
-        return;
+  /* ---------- LOGIN ---------- */
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (state.authInProgress) return;
+    hideMsg();
+
+    const identifier = $('#loginIdentifier').value.trim();
+    const password = $('#loginPassword').value;
+    const btn = $('#loginBtn');
+
+    if (!identifier || !password) return showMsg('Please fill in all fields.');
+    if (password.length < 6) return showMsg('Password must be at least 6 characters.');
+
+    state.authInProgress = true;
+    btn.disabled = true;
+    btn.innerHTML = 'Signing in…';
+
+    try {
+      let email = identifier;
+      if (!identifier.includes('@')) {
+        const { data, error } = await supabase.rpc('get_email_by_username', { uname: identifier });
+        if (error) throw new Error('Lookup failed. Please try again.');
+        if (!data) throw new Error('No account found with that username.');
+        email = data;
       }
-      grid.innerHTML = posts.map(postCardHTML).join('');
-      $$('.post-card', grid).forEach(card => {
-        card.addEventListener('click', () => openArticle(card.dataset.id));
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (!data.session) throw new Error('Sign-in failed. Please try again.');
+
+      await syncUser(data.session.user);
+
+      if (!welcomeAlreadyShown()) {
+        markWelcomeShown();
+        show('welcome');
+      } else {
+        show('home');
+      }
+      toast('Welcome back!');
+    } catch (err) {
+      showMsg(err.message || 'Unable to sign in.');
+    } finally {
+      state.authInProgress = false;
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="icon"><use href="#i-log-in"/></svg> Sign in';
+    }
+  });
+
+  /* ---------- SIGNUP ---------- */
+  $('#signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (state.authInProgress) return;
+    hideMsg();
+
+    const username = $('#suUsername').value.trim();
+    const email = $('#suEmail').value.trim();
+    const password = $('#suPassword').value;
+    const confirm = $('#suConfirm').value;
+    const btn = $('#signupBtn');
+
+    if (!username || !email || !password || !confirm) return showMsg('Please fill in all fields.');
+    if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(username))
+      return showMsg('Username must be 3–24 characters (letters, numbers, _ . -).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg('Please enter a valid email address.');
+    if (password.length < 6) return showMsg('Password must be at least 6 characters.');
+    if (password !== confirm) return showMsg('Passwords do not match.');
+
+    state.authInProgress = true;
+    btn.disabled = true;
+    btn.innerHTML = 'Creating account…';
+
+    try {
+      const { data: existing } = await supabase
+        .from('profiles').select('id').ilike('username', username).maybeSingle();
+      if (existing) throw new Error('That username is already taken. Try another one.');
+
+      const { data, error } = await supabase.auth.signUp({
+        email, password,
+        options: { data: { username } }
       });
-    }
+      if (error) throw error;
 
-    function postCardHTML(post) {
-      const author = post.profiles?.username || 'anonymous';
-      const slug = post.profiles?.blog_slug || author;
-      const cover = post.cover_url
-        ? `<img src="${esc(post.cover_url)}" alt="" loading="lazy" onerror="this.remove()" />`
-        : `<span>${esc(initials(post.title))}</span>`;
-      const tags = (post.tags || []).slice(0, 3)
-        .map(t => `<span class="tag">${esc(t)}</span>`).join('');
-      return `
-        <article class="post-card" data-id="${esc(post.id)}">
-          <div class="post-cover" style="background:${post.cover_url ? 'var(--card-2)' : pickGradient(post.title)}">${cover}</div>
-          <div class="post-body">
-            ${tags ? `<div class="tag-row">${tags}</div>` : ''}
-            <h3 class="post-title">${esc(post.title)}</h3>
-            <p class="post-excerpt">${esc(post.excerpt || post.content.slice(0, 150))}</p>
-            <div class="post-meta">
-              <span class="mini-avatar">${
-                post.profiles?.avatar_url
-                  ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
-                  : esc(initials(author))
-              }</span>
-              <span>@${esc(slug)}</span>
-              <span class="meta-sep">
-                <svg class="icon icon-sm"><use href="#i-calendar"/></svg>${fmtDate(post.created_at)}
-              </span>
-            </div>
-          </div>
-        </article>`;
-    }
-
-    /* ------------------------------------------------------------
-       SEARCH
-    ------------------------------------------------------------ */
-    $('#searchInput').addEventListener('input', (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      if (!q) return renderPostGrid(state.posts);
-      const filtered = state.posts.filter(p =>
-        p.title.toLowerCase().includes(q) ||
-        (p.excerpt || '').toLowerCase().includes(q) ||
-        (p.content || '').toLowerCase().includes(q) ||
-        (p.tags || []).some(t => t.toLowerCase().includes(q))
-      );
-      renderPostGrid(filtered);
-    });
-
-    /* ------------------------------------------------------------
-       ARTICLE
-    ------------------------------------------------------------ */
-    async function openArticle(id) {
-      show('post');
-      const container = $('#articleBody');
-      container.innerHTML = `<div class="skeleton" style="height:400px"></div>`;
-
-      const { data: post, error } = await supabase
-        .from('posts').select(POST_SELECT).eq('id', id).maybeSingle();
-
-      if (error || !post) {
-        container.innerHTML = emptyState('Article not found', 'It may have been removed.', false);
+      if (!data.session) {
+        $('#signupForm').reset();
+        setAuthTab('login');
+        showMsg('Account created. Please sign in with the same email and password.', 'success');
+        toast('Account created — please sign in');
         return;
       }
 
-      const author = post.profiles?.username || 'anonymous';
-      const authorSlug = post.profiles?.blog_slug || author;
-      const isAuthor = state.user && state.user.id === post.user_id;
+      await syncUser(data.session.user);
 
-      const paragraphs = esc(post.content)
-        .split(/\n{2,}/).filter(Boolean)
-        .map(p => `<p>${p.replace(/\n/g, '<br />')}</p>`).join('');
+      if (!welcomeAlreadyShown()) {
+        markWelcomeShown();
+        show('welcome');
+      } else {
+        show('home');
+      }
+      toast('Account created — welcome to Inkwell!');
+      $('#signupForm').reset();
+    } catch (err) {
+      showMsg(err.message || 'Unable to create account.');
+    } finally {
+      state.authInProgress = false;
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="icon"><use href="#i-user"/></svg> Create account';
+    }
+  });
 
-      const tags = (post.tags || [])
-        .map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  /* ---------- LOGOUT ---------- */
+  $('#btnLogout').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    resetWelcomeFlag();
+    closeDropdown();
+    applyBlogTheme(DEFAULT_THEME);
+    toast('Signed out');
+    try { history.replaceState(null, '', window.location.pathname); } catch {}
+    show('home');
+  });
 
-      container.innerHTML = `
-        <button class="back-btn" id="backHome">
-          <svg class="icon"><use href="#i-arrow-left"/></svg> Back to articles
-        </button>
-        ${tags ? `<div class="tag-row" style="margin-bottom:14px">${tags}</div>` : ''}
-        <h1>${esc(post.title)}</h1>
-        <div class="article-meta">
-          <a class="who" href="?u=${esc(authorSlug)}" id="authorLink" style="cursor:pointer">
+  /* ---------- POSTS ---------- */
+  const POST_SELECT = `
+    id, title, excerpt, content, content_html, cover_url, tags, published, created_at, user_id,
+    profiles ( username, blog_slug, avatar_url )
+  `;
+
+  async function loadPosts() {
+    const { data, error } = await supabase
+      .from('posts').select(POST_SELECT)
+      .eq('published', true)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error(error);
+      $('#postGrid').innerHTML = emptyState('Could not load posts', error.message, false);
+      return;
+    }
+    state.posts = data || [];
+    renderPostGrid(state.posts);
+    $('#postCount').textContent = `${state.posts.length} post${state.posts.length === 1 ? '' : 's'}`;
+  }
+
+  function emptyState(title, text, showBtn = true) {
+    return `
+      <div class="empty" style="grid-column:1/-1">
+        <svg class="icon"><use href="#i-feather"/></svg>
+        <h3>${esc(title)}</h3>
+        <p>${esc(text)}</p>
+        ${showBtn ? `<button class="btn btn-primary" onclick="window.__inkwellWrite()">
+          <svg class="icon"><use href="#i-plus"/></svg> Write the first article
+        </button>` : ''}
+      </div>`;
+  }
+
+  function renderPostGrid(posts, target = '#postGrid') {
+    const grid = $(target);
+    if (!grid) return;
+    if (!posts.length) {
+      grid.innerHTML = emptyState('No articles yet', 'Be the first to publish something great on Inkwell.');
+      return;
+    }
+    grid.innerHTML = posts.map(postCardHTML).join('');
+    $$('.post-card', grid).forEach(card => {
+      card.addEventListener('click', () => openArticle(card.dataset.id));
+    });
+  }
+
+  function renderExplore() {
+    renderPostGrid(state.posts, '#exploreGrid');
+  }
+
+  function postCardHTML(post) {
+    const author = post.profiles?.username || 'anonymous';
+    const slug = post.profiles?.blog_slug || author;
+    const cover = post.cover_url
+      ? `<img src="${esc(post.cover_url)}" alt="" loading="lazy" onerror="this.remove()" />`
+      : `<span>${esc(initials(post.title))}</span>`;
+    const tags = (post.tags || []).slice(0, 3)
+      .map(t => `<span class="tag">${esc(t)}</span>`).join('');
+    const excerpt = post.excerpt || (post.content || '').slice(0, 150);
+    return `
+      <article class="post-card" data-id="${esc(post.id)}">
+        <div class="post-cover" style="background:${post.cover_url ? 'var(--card-2)' : pickGradient(post.title)}">${cover}</div>
+        <div class="post-body">
+          ${tags ? `<div class="tag-row">${tags}</div>` : ''}
+          <h3 class="post-title">${esc(post.title)}</h3>
+          <p class="post-excerpt">${esc(excerpt)}</p>
+          <div class="post-meta">
             <span class="mini-avatar">${
               post.profiles?.avatar_url
                 ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
                 : esc(initials(author))
             }</span>
-            @${esc(authorSlug)}
-          </a>
-          <span>·</span>
-          <span><svg class="icon icon-sm" style="vertical-align:-3px"><use href="#i-calendar"/></svg> ${fmtDate(post.created_at)}</span>
-          <span>·</span>
-          <span><svg class="icon icon-sm" style="vertical-align:-3px"><use href="#i-clock"/></svg> ${readingTime(post.content)} min read</span>
-          <span class="meta-sep" style="margin-left:auto">
-            <button class="btn btn-sm btn-ghost" id="sharePostBtn">
-              <svg class="icon icon-sm"><use href="#i-share"/></svg> Share
-            </button>
-          </span>
+            <span>@${esc(slug)}</span>
+            <span class="meta-sep">
+              <svg class="icon icon-sm"><use href="#i-calendar"/></svg>${fmtDate(post.created_at)}
+            </span>
+          </div>
         </div>
-        ${post.cover_url ? `<div class="article-hero"><img src="${esc(post.cover_url)}" alt="" onerror="this.parentElement.remove()" /></div>` : ''}
-        <div class="article-content">${paragraphs}</div>
-        ${isAuthor ? `
-          <div class="article-actions">
-            <button class="btn btn-ghost" id="editPost"><svg class="icon"><use href="#i-edit"/></svg> Edit</button>
-            <button class="btn btn-danger" id="deletePost"><svg class="icon"><use href="#i-trash"/></svg> Delete</button>
-          </div>` : ''}
-      `;
+      </article>`;
+  }
 
-      $('#backHome').addEventListener('click', () => show('home'));
-      $('#editPost')?.addEventListener('click', () => openEditor(post));
-      $('#deletePost')?.addEventListener('click', () => removePost(post.id));
-      $('#authorLink').addEventListener('click', (e) => {
-        e.preventDefault();
-        openPublicProfile(authorSlug);
-      });
-      $('#sharePostBtn')?.addEventListener('click', () => {
-        const url = `${SITE_BASE}?u=${encodeURIComponent(authorSlug)}&p=${encodeURIComponent(post.id)}`;
-        copyToClipboard(url).then(ok =>
-          toast(ok ? 'Link copied!' : 'Could not copy', ok ? 'success' : 'error')
-        );
-      });
+  /* ---------- SEARCH ---------- */
+  $('#searchInput').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) return renderPostGrid(state.posts);
+    const filtered = state.posts.filter(p =>
+      p.title.toLowerCase().includes(q) ||
+      (p.excerpt || '').toLowerCase().includes(q) ||
+      (p.content || '').toLowerCase().includes(q) ||
+      (p.tags || []).some(t => t.toLowerCase().includes(q))
+    );
+    renderPostGrid(filtered);
+  });
+
+  $('#navSearchBtn').addEventListener('click', () => {
+    if (state.view !== 'home') show('home');
+    setTimeout(() => $('#searchInput').focus(), 150);
+  });
+
+  /* ---------- ARTICLE ---------- */
+  async function openArticle(id) {
+    show('post');
+    const container = $('#articleBody');
+    container.innerHTML = `<div class="skeleton" style="height:400px"></div>`;
+
+    const { data: post, error } = await supabase
+      .from('posts').select(POST_SELECT).eq('id', id).maybeSingle();
+
+    if (error || !post) {
+      container.innerHTML = emptyState('Article not found', 'It may have been removed.', false);
+      return;
     }
 
-    /* ------------------------------------------------------------
-       EDITOR
-    ------------------------------------------------------------ */
-    function requireAuth() {
-      if (!state.user) {
-        setAuthTab('login');
-        show('auth');
-        toast('Please sign in first', 'error');
-        return false;
+    const author = post.profiles?.username || 'anonymous';
+    const authorSlug = post.profiles?.blog_slug || author;
+    const isAuthor = state.user && state.user.id === post.user_id;
+
+    const articleHtml = post.content_html
+      ? post.content_html
+      : esc(post.content || '').split(/\n{2,}/).filter(Boolean)
+          .map(p => `<p>${p.replace(/\n/g, '<br />')}</p>`).join('');
+
+    const tags = (post.tags || [])
+      .map(t => `<span class="tag">${esc(t)}</span>`).join('');
+
+    container.innerHTML = `
+      <button class="back-btn" id="backHome">
+        <svg class="icon"><use href="#i-arrow-left"/></svg> Back to articles
+      </button>
+      ${tags ? `<div class="tag-row" style="margin-bottom:14px">${tags}</div>` : ''}
+      <h1>${esc(post.title)}</h1>
+      <div class="article-meta">
+        <a class="who" id="authorLink" style="cursor:pointer">
+          <span class="mini-avatar">${
+            post.profiles?.avatar_url
+              ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
+              : esc(initials(author))
+          }</span>
+          @${esc(authorSlug)}
+        </a>
+        <span>·</span>
+        <span><svg class="icon icon-sm" style="vertical-align:-3px"><use href="#i-calendar"/></svg> ${fmtDate(post.created_at)}</span>
+        <span>·</span>
+        <span><svg class="icon icon-sm" style="vertical-align:-3px"><use href="#i-clock"/></svg> ${readingTime(post.content || '')} min read</span>
+        <span class="meta-sep" style="margin-left:auto">
+          <button class="btn btn-sm btn-ghost" id="sharePostBtn">
+            <svg class="icon icon-sm"><use href="#i-share"/></svg> Share
+          </button>
+        </span>
+      </div>
+      ${post.cover_url ? `<div class="article-hero"><img src="${esc(post.cover_url)}" alt="" onerror="this.parentElement.remove()" /></div>` : ''}
+      <div class="article-content">${articleHtml}</div>
+      ${isAuthor ? `
+        <div class="article-actions">
+          <button class="btn btn-ghost" id="editPost"><svg class="icon"><use href="#i-edit"/></svg> Edit</button>
+          <button class="btn btn-danger" id="deletePost"><svg class="icon"><use href="#i-trash"/></svg> Delete</button>
+        </div>` : ''}
+    `;
+
+    $('#backHome').addEventListener('click', () => show('home'));
+    $('#editPost')?.addEventListener('click', () => openEditor(post));
+    $('#deletePost')?.addEventListener('click', () => removePost(post.id));
+    $('#authorLink').addEventListener('click', () => openPublicProfile(authorSlug));
+    $('#sharePostBtn')?.addEventListener('click', () => {
+      const url = `${SITE_BASE}?u=${encodeURIComponent(authorSlug)}&p=${encodeURIComponent(post.id)}`;
+      copyToClipboard(url).then(ok =>
+        toast(ok ? 'Link copied!' : 'Could not copy', ok ? 'success' : 'error')
+      );
+    });
+  }
+
+  /* ---------- EDITOR ---------- */
+  function requireAuth() {
+    if (!state.user) {
+      setAuthTab('login');
+      show('auth');
+      toast('Please sign in first', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  function textToHtml(txt = '') {
+    return txt.split(/\n{2,}/).filter(Boolean)
+      .map(p => `<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+  }
+
+  function openEditor(post = null) {
+    if (!requireAuth()) return;
+    $('#postForm').reset();
+    $('#postId').value = post?.id || '';
+    $('#editorTitle').textContent = post ? 'Edit article' : 'Write a new article';
+    $('#saveBtn').innerHTML = `<svg class="icon"><use href="#i-check"/></svg> ${post ? 'Update article' : 'Publish article'}`;
+    if (post) {
+      $('#fTitle').value = post.title || '';
+      $('#fExcerpt').value = post.excerpt || '';
+      $('#fCover').value = post.cover_url || '';
+      $('#fTags').value = (post.tags || []).join(', ');
+      $('#fPublished').checked = post.published !== false;
+      setRteContent(post.content_html || textToHtml(post.content || ''));
+    } else {
+      setRteContent('');
+    }
+    show('editor');
+    setTimeout(() => $('#fTitle').focus(), 120);
+  }
+
+  $('#navWrite').addEventListener('click', () => openEditor());
+  $('#heroWrite').addEventListener('click', () => openEditor());
+  $('#heroBrowse').addEventListener('click', () => {
+    const el = $('.searchbar');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => $('#searchInput').focus(), 400);
+  });
+  $('#cancelEdit').addEventListener('click', () => show('home'));
+  window.__inkwellWrite = () => openEditor();
+
+  $('#postForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!requireAuth()) return;
+
+    const id = $('#postId').value;
+    const title = $('#fTitle').value.trim();
+    const contentHtml = getRteContent();
+    const contentText = $('#rteContent').innerText.trim();
+    if (!title) return toast('Please add a title', 'error');
+    if (!contentText) return toast('Please add some content', 'error');
+
+    const payload = {
+      title,
+      excerpt: $('#fExcerpt').value.trim() || contentText.slice(0, 160),
+      cover_url: $('#fCover').value.trim() || null,
+      tags: $('#fTags').value.split(',').map(t => t.trim()).filter(Boolean),
+      content: contentText,
+      content_html: contentHtml,
+      published: $('#fPublished').checked
+    };
+
+    const btn = $('#saveBtn');
+    btn.disabled = true; btn.innerHTML = 'Saving…';
+
+    try {
+      if (id) {
+        const { error } = await supabase.from('posts')
+          .update({ ...payload, updated_at: new Date().toISOString() }).eq('id', id);
+        if (error) throw error;
+        toast('Article updated');
+        await loadPosts();
+        openArticle(id);
+      } else {
+        const { data, error } = await supabase.from('posts')
+          .insert({ ...payload, user_id: state.user.id }).select('id').single();
+        if (error) throw error;
+        toast('Article published 🎉');
+        await loadPosts();
+        openArticle(data.id);
       }
-      return true;
+    } catch (err) {
+      console.error(err);
+      toast(err.message || 'Could not save the article', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> Save article';
     }
+  });
 
-    function openEditor(post = null) {
-      if (!requireAuth()) return;
-      $('#postForm').reset();
-      $('#postId').value = post?.id || '';
-      $('#editorTitle').textContent = post ? 'Edit article' : 'Write a new article';
-      $('#saveBtn').innerHTML = `<svg class="icon"><use href="#i-check"/></svg> ${post ? 'Update article' : 'Publish article'}`;
-      if (post) {
-        $('#fTitle').value = post.title || '';
-        $('#fExcerpt').value = post.excerpt || '';
-        $('#fCover').value = post.cover_url || '';
-        $('#fTags').value = (post.tags || []).join(', ');
-        $('#fContent').value = post.content || '';
-        $('#fPublished').checked = post.published !== false;
-      }
-      show('editor');
-      setTimeout(() => $('#fTitle').focus(), 120);
-    }
+  /* ---------- RICH TEXT EDITOR ---------- */
+  const rteContentEl = () => $('#rteContent');
 
-    $('#navWrite').addEventListener('click', () => openEditor());
-    $('#heroWrite').addEventListener('click', () => openEditor());
-    $('#heroBrowse').addEventListener('click', () => $('#searchInput').focus());
-    $('#cancelEdit').addEventListener('click', () => show('home'));
-    window.__inkwellWrite = () => openEditor();
+  function rteExec(cmd, val = null) {
+    document.execCommand(cmd, false, val);
+    rteContentEl().focus();
+    updateRteToolbar();
+  }
 
-    $('#postForm').addEventListener('submit', async (e) => {
+  $$('.rte-toolbar [data-cmd]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
       e.preventDefault();
-      if (!requireAuth()) return;
+      const cmd = btn.dataset.cmd;
+      const val = btn.dataset.val || null;
+      rteExec(cmd, val);
+    });
+  });
 
-      const id = $('#postId').value;
-      const title = $('#fTitle').value.trim();
-      const content = $('#fContent').value.trim();
-      if (!title) return toast('Please add a title', 'error');
-      if (!content) return toast('Please add some content', 'error');
+  $('#rteBlock').addEventListener('change', (e) => {
+    const tag = e.target.value;
+    rteExec('formatBlock', tag === 'p' ? 'p' : tag);
+  });
 
-      const payload = {
-        title,
-        excerpt: $('#fExcerpt').value.trim() || content.slice(0, 160),
-        cover_url: $('#fCover').value.trim() || null,
-        tags: $('#fTags').value.split(',').map(t => t.trim()).filter(Boolean),
-        content,
-        published: $('#fPublished').checked
-      };
+  function updateRteToolbar() {
+    ['bold','italic','underline','strikeThrough'].forEach(cmd => {
+      const btn = $(`.rte-toolbar [data-cmd="${cmd}"]`);
+      if (!btn) return;
+      try { btn.classList.toggle('active', document.queryCommandState(cmd)); } catch {}
+    });
+  }
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement === rteContentEl()) updateRteToolbar();
+  });
 
-      const btn = $('#saveBtn');
-      btn.disabled = true; btn.innerHTML = 'Saving…';
+  $('#rteChecklist').addEventListener('click', () => {
+    const sel = window.getSelection();
+    const txt = sel?.toString() || 'New task';
+    document.execCommand('insertHTML', false,
+      `<ul class="rte-checklist"><li data-check="0">☐ ${esc(txt)}</li></ul>`);
+  });
 
-      try {
-        if (id) {
-          const { error } = await supabase.from('posts')
-            .update({ ...payload, updated_at: new Date().toISOString() }).eq('id', id);
-          if (error) throw error;
-          toast('Article updated');
-          await loadPosts();
-          openArticle(id);
-        } else {
-          const { data, error } = await supabase.from('posts')
-            .insert({ ...payload, user_id: state.user.id }).select('id').single();
-          if (error) throw error;
-          toast('Article published 🎉');
-          await loadPosts();
-          openArticle(data.id);
-        }
-      } catch (err) {
-        console.error(err);
-        toast(err.message || 'Could not save the article', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> Save article';
+  $('#rteContent').addEventListener('click', (e) => {
+    const li = e.target.closest('li[data-check]');
+    if (!li) return;
+    const checked = li.dataset.check === '1';
+    li.dataset.check = checked ? '0' : '1';
+    li.innerHTML = li.innerHTML.replace(/^[☐☑]\s*/, checked ? '☐ ' : '☑ ');
+    li.style.textDecoration = checked ? '' : 'line-through';
+  });
+
+  $('#rteLink').addEventListener('click', () => {
+    const url = prompt('Enter URL (https://…)');
+    if (url) rteExec('createLink', url);
+  });
+
+  const EMOJIS = '😀 😂 😊 😍 🤔 😎 👍 👎 ❤️ 🔥 ✨ 🎉 🚀 💡 📝 📚 ☕ 🌟 🎯 💯 😅 🙌 👏 🤝 💪 🧠 🌈 🍕 🎵 📷 ✅ ❌ ⭐ ⚡ 💬 🦋 🌸 🍀'.split(' ');
+  $('#rteEmoji').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const old = $('.emoji-pop'); if (old) return old.remove();
+    const pop = document.createElement('div');
+    pop.className = 'emoji-pop';
+    pop.innerHTML = EMOJIS.map(em =>
+      `<button type="button">${em}</button>`).join('');
+    document.body.appendChild(pop);
+    const r = e.currentTarget.getBoundingClientRect();
+    pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    pop.style.left = Math.min(r.left, window.innerWidth - 360) + 'px';
+    pop.querySelectorAll('button').forEach(b =>
+      b.addEventListener('click', () => {
+        rteExec('insertText', b.textContent);
+        pop.remove();
+      })
+    );
+    setTimeout(() => {
+      const closeOnce = () => { pop.remove(); document.removeEventListener('click', closeOnce); };
+      document.addEventListener('click', closeOnce);
+    }, 10);
+  });
+
+  function setRteContent(html) { rteContentEl().innerHTML = html || ''; }
+  function getRteContent() { return rteContentEl().innerHTML.trim(); }
+
+  /* ---------- DELETE ---------- */
+  async function removePost(id) {
+    if (!confirm('Delete this article permanently? This cannot be undone.')) return;
+    const { error } = await supabase.from('posts').delete().eq('id', id);
+    if (error) return toast(error.message, 'error');
+    toast('Article deleted');
+    await loadPosts();
+    show('home');
+  }
+
+  /* ---------- COPY ---------- */
+  async function copyToClipboard(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
       }
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      return true;
+    } catch { return false; }
+  }
+
+  /* ---------- PUBLIC PROFILE ---------- */
+  async function openPublicProfile(slug) {
+    show('publicprofile');
+    const container = $('#publicProfileBody');
+    container.innerHTML = `<div class="skeleton" style="height:200px"></div>`;
+
+    const { data: rows, error: profErr } = await supabase
+      .rpc('get_profile_by_slug', { slug });
+
+    if (profErr || !rows || rows.length === 0) {
+      container.innerHTML = emptyState('Profile not found', 'No blog with that name exists (yet).', false);
+      $('#publicPostGrid').innerHTML = '';
+      return;
+    }
+
+    const p = rows[0];
+    const name = p.username || 'anonymous';
+    const blogUrl = `${SITE_BASE}?u=${encodeURIComponent(slug)}`;
+    const isOwner = state.user && state.user.id === p.id;
+
+    container.innerHTML = `
+      <div class="profile-head">
+        <div class="profile-avatar">${
+          p.avatar_url
+            ? `<img src="${esc(p.avatar_url)}" alt="" />`
+            : esc(initials(name))
+        }</div>
+        <div class="profile-info">
+          <h1>@${esc(slug)}</h1>
+          <p>${esc(name)}</p>
+          ${p.bio ? `<p style="margin-top:6px;font-size:13px">${esc(p.bio)}</p>` : ''}
+          <div class="blog-url" id="copyPublicUrl" title="Click to copy">
+            <svg class="icon icon-sm"><use href="#i-link"/></svg>
+            <span>Share: ?u=${esc(slug)}</span>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat"><b id="pubStatCount">0</b><span>Articles</span></div>
+        </div>
+      </div>`;
+
+    $('#copyPublicUrl').addEventListener('click', () => {
+      copyToClipboard(blogUrl).then(ok =>
+        toast(ok ? 'Blog link copied!' : 'Could not copy', ok ? 'success' : 'error')
+      );
     });
 
-    /* ------------------------------------------------------------
-       DELETE
-    ------------------------------------------------------------ */
-    async function removePost(id) {
-      if (!confirm('Delete this article permanently? This cannot be undone.')) return;
-      const { error } = await supabase.from('posts').delete().eq('id', id);
-      if (error) return toast(error.message, 'error');
-      toast('Article deleted');
-      await loadPosts();
+    const { data: posts, error: postErr } = await supabase
+      .from('posts').select(POST_SELECT)
+      .eq('user_id', p.id).eq('published', true)
+      .order('created_at', { ascending: false });
+
+    if (postErr) {
+      $('#publicPostGrid').innerHTML = emptyState('Could not load posts', postErr.message, false);
+      return;
+    }
+
+    $('#pubStatCount').textContent = (posts || []).length;
+
+    const grid = $('#publicPostGrid');
+    if (!posts || !posts.length) {
+      grid.innerHTML = emptyState('No articles yet', "This blogger hasn't published anything yet.", false);
+      return;
+    }
+    grid.innerHTML = posts.map(postCardHTML).join('');
+    $$('.post-card', grid).forEach(card => {
+      card.addEventListener('click', () => openArticle(card.dataset.id));
+    });
+  }
+
+  /* ---------- OWNER PROFILE ---------- */
+  async function loadProfile() {
+    if (!state.user) return;
+    const name = state.profile?.username || 'user';
+    const slug = state.profile?.blog_slug || name;
+    const blogUrl = `${SITE_BASE}?u=${encodeURIComponent(slug)}`;
+
+    $('#profileBody').innerHTML = `
+      <div class="profile-head">
+        <div class="profile-avatar">${
+          state.profile?.avatar_url
+            ? `<img src="${esc(state.profile.avatar_url)}" alt="" />`
+            : esc(initials(name))
+        }</div>
+        <div class="profile-info">
+          <h1>${esc(name)}</h1>
+          <p>${esc(state.user.email || '')}</p>
+          <div class="blog-url" id="copyBlogUrl" title="Click to copy">
+            <svg class="icon icon-sm"><use href="#i-link"/></svg>
+            <span>Share: ?u=${esc(slug)}</span>
+          </div>
+          ${state.profile?.bio ? `<p style="margin-top:8px;font-size:13px">${esc(state.profile.bio)}</p>` : ''}
+        </div>
+        <div class="profile-stats">
+          <div class="stat"><b id="statTotal">0</b><span>Articles</span></div>
+          <div class="stat"><b id="statPublished">0</b><span>Published</span></div>
+          <div class="stat"><b id="statDrafts">0</b><span>Drafts</span></div>
+        </div>
+      </div>
+
+      <div class="share-banner">
+        <svg class="icon"><use href="#i-share"/></svg>
+        <div class="info">
+          <b>Your blog is live!</b>
+          <span>Share this link with friends and family:<br /><b>${esc(blogUrl)}</b></span>
+        </div>
+        <button class="copy-btn" id="copyBlogBtn">
+          <svg class="icon icon-sm"><use href="#i-copy"/></svg> Copy link
+        </button>
+      </div>`;
+
+    $('#copyBlogUrl').addEventListener('click', () => {
+      copyToClipboard(blogUrl).then(ok => toast(ok ? 'Blog link copied!' : 'Could not copy', ok ? 'success' : 'error'));
+    });
+    $('#copyBlogBtn').addEventListener('click', () => {
+      copyToClipboard(blogUrl).then(ok => toast(ok ? 'Blog link copied!' : 'Could not copy', ok ? 'success' : 'error'));
+    });
+
+    const { data, error } = await supabase
+      .from('posts')
+      .select('id,title,excerpt,content,content_html,cover_url,tags,published,created_at,profiles(username,blog_slug,avatar_url)')
+      .eq('user_id', state.user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) { toast(error.message, 'error'); return; }
+
+    const list = data || [];
+    $('#statTotal').textContent = list.length;
+    $('#statPublished').textContent = list.filter(p => p.published).length;
+    $('#statDrafts').textContent = list.filter(p => !p.published).length;
+
+    const grid = $('#myPostGrid');
+    if (!list.length) {
+      grid.innerHTML = emptyState('Nothing here yet', 'Your published and draft articles will appear here.');
+      return;
+    }
+    grid.innerHTML = list.map(postCardHTML).join('');
+    $$('.post-card', grid).forEach(card => {
+      card.addEventListener('click', () => openArticle(card.dataset.id));
+    });
+  }
+
+  async function renderMyPosts() {
+    if (!state.user) return;
+    const grid = $('#myPostsGrid');
+    grid.innerHTML = `<div class="skeleton sk-card"></div>`;
+    const { data, error } = await supabase
+      .from('posts')
+      .select('id,title,excerpt,content,content_html,cover_url,tags,published,created_at,profiles(username,blog_slug,avatar_url)')
+      .eq('user_id', state.user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) { grid.innerHTML = emptyState('Could not load', error.message, false); return; }
+    if (!data?.length) {
+      grid.innerHTML = emptyState('Nothing here yet', 'Your published and draft articles will appear here.');
+      return;
+    }
+    grid.innerHTML = data.map(postCardHTML).join('');
+    $$('.post-card', grid).forEach(card => {
+      card.addEventListener('click', () => openArticle(card.dataset.id));
+    });
+  }
+
+  $('#myPostsWriteBtn').addEventListener('click', () => openEditor());
+
+  /* ---------- EDIT PROFILE MODAL ---------- */
+  function openEditProfile() {
+    if (!requireAuth()) return;
+    const p = state.profile || {};
+    $('#epName').value = p.username || '';
+    $('#epUsername').value = p.username || '';
+    $('#epSlug').value = p.blog_slug || '';
+    $('#epBio').value = p.bio || '';
+    $('#epAvatarUrl').value = p.avatar_url || '';
+    $('#epAvatarPreview').innerHTML = p.avatar_url
+      ? `<img src="${esc(p.avatar_url)}" alt="">`
+      : esc(initials(p.username || '?'));
+    $('#editProfileModal').classList.remove('hidden');
+  }
+  $('#btnEditProfile').addEventListener('click', () => {
+    closeDropdown(); openEditProfile();
+  });
+  $('#editProfileBtn').addEventListener('click', openEditProfile);
+  $('#closeEditProfile').addEventListener('click', () =>
+    $('#editProfileModal').classList.add('hidden'));
+  $('#cancelEditProfile').addEventListener('click', () =>
+    $('#editProfileModal').classList.add('hidden'));
+
+  $('#epAvatarUrl').addEventListener('input', (e) => {
+    const v = e.target.value.trim();
+    $('#epAvatarPreview').innerHTML = v
+      ? `<img src="${esc(v)}" alt="" onerror="this.remove()">`
+      : esc(initials($('#epUsername').value || '?'));
+  });
+  $('#epUsername').addEventListener('input', () => {
+    if (!$('#epAvatarUrl').value.trim()) {
+      $('#epAvatarPreview').textContent = initials($('#epUsername').value || '?');
+    }
+  });
+
+  let epSlugTimer;
+  $('#epSlug').addEventListener('input', (e) => {
+    const v = e.target.value.trim().toLowerCase();
+    const status = $('#epSlugStatus');
+    clearTimeout(epSlugTimer);
+    if (!v) { status.className = 'slug-status'; status.innerHTML = ''; return; }
+    if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(v)) {
+      status.className = 'slug-status bad';
+      status.innerHTML = '<svg class="icon"><use href="#i-alert"/></svg> Invalid';
+      return;
+    }
+    if (state.profile?.blog_slug === v) {
+      status.className = 'slug-status ok';
+      status.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> Yours';
+      return;
+    }
+    status.className = 'slug-status';
+    status.textContent = 'Checking…';
+    epSlugTimer = setTimeout(async () => {
+      const { data, error } = await supabase.rpc('is_slug_available', { slug: v });
+      if (error) { status.textContent = ''; return; }
+      if (data === true) {
+        status.className = 'slug-status ok';
+        status.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> Available';
+      } else {
+        status.className = 'slug-status bad';
+        status.innerHTML = '<svg class="icon"><use href="#i-alert"/></svg> Taken';
+      }
+    }, 500);
+  });
+
+  $('#saveEditProfile').addEventListener('click', async () => {
+    const username = $('#epUsername').value.trim();
+    const slug = $('#epSlug').value.trim().toLowerCase();
+    const bio = $('#epBio').value.trim();
+    const avatar = $('#epAvatarUrl').value.trim();
+
+    if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(username))
+      return toast('Username invalid (3–24 chars)', 'error');
+    if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug))
+      return toast('Slug invalid (lowercase, 3–30)', 'error');
+
+    const btn = $('#saveEditProfile');
+    btn.disabled = true; btn.textContent = 'Saving…';
+
+    try {
+      const { error } = await supabase.from('profiles').update({
+        username, blog_slug: slug, bio: bio || null,
+        avatar_url: avatar || null
+      }).eq('id', state.user.id);
+
+      if (error) throw error;
+
+      state.profile = { ...state.profile, username, blog_slug: slug, bio, avatar_url: avatar };
+      renderNav();
+      $('#editProfileModal').classList.add('hidden');
+      toast('Profile updated ✨');
+      if (state.view === 'profile') loadProfile();
+    } catch (err) {
+      toast(err.message || 'Update failed', 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Save changes';
+    }
+  });
+
+  /* ---------- CUSTOMIZE BLOG ---------- */
+  function openCustomize() {
+    if (!requireAuth()) return;
+    const t = { ...DEFAULT_THEME, ...(state.profile?.blog_theme || {}) };
+    $('#czFont').value = t.font;
+    $('#czAccent').value = t.accent;
+    $('#czAccentHex').value = t.accent;
+    $('#czSize').value = t.size;
+    $('#czSizeVal').textContent = t.size + 'px';
+    $('#czLh').value = t.lineHeight;
+    $('#czLhVal').textContent = t.lineHeight;
+    $('#czWidth').value = t.width;
+    $('#customizeModal').classList.remove('hidden');
+  }
+  $('#btnCustomize').addEventListener('click', () => {
+    closeDropdown(); openCustomize();
+  });
+  $('#closeCustomize').addEventListener('click', () =>
+    $('#customizeModal').classList.add('hidden'));
+
+  $('#czFont').addEventListener('change', e => {
+    document.documentElement.style.setProperty('--blog-font', e.target.value);
+  });
+  $('#czAccent').addEventListener('input', e => {
+    document.documentElement.style.setProperty('--blog-accent', e.target.value);
+    $('#czAccentHex').value = e.target.value;
+  });
+  $('#czAccentHex').addEventListener('input', e => {
+    if (/^#[0-9a-f]{6}$/i.test(e.target.value))
+      document.documentElement.style.setProperty('--blog-accent', e.target.value);
+  });
+  $('#czSize').addEventListener('input', e => {
+    $('#czSizeVal').textContent = e.target.value + 'px';
+    document.documentElement.style.setProperty('--blog-size', e.target.value + 'px');
+  });
+  $('#czLh').addEventListener('input', e => {
+    $('#czLhVal').textContent = e.target.value;
+    document.documentElement.style.setProperty('--blog-lh', e.target.value);
+  });
+
+  $('#czReset').addEventListener('click', () => {
+    applyBlogTheme(DEFAULT_THEME);
+    openCustomize();
+  });
+
+  $('#czSave').addEventListener('click', async () => {
+    const theme = {
+      font: $('#czFont').value,
+      accent: $('#czAccentHex').value,
+      size: Number($('#czSize').value),
+      lineHeight: Number($('#czLh').value),
+      width: $('#czWidth').value
+    };
+    const { error } = await supabase.from('profiles')
+      .update({ blog_theme: theme }).eq('id', state.user.id);
+    if (error) return toast(error.message, 'error');
+    state.profile = { ...state.profile, blog_theme: theme };
+    applyBlogTheme(theme);
+    $('#customizeModal').classList.add('hidden');
+    toast('Blog style saved ✨');
+  });
+
+  /* ---------- CONFETTI ---------- */
+  function launchConfetti() {
+    const canvas = $('#confettiCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#6d5efc', '#a855f7', '#22d3ee', '#22c55e', '#f59e0b', '#ef4444'];
+    const pieces = Array.from({ length: 140 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height,
+      w: 6 + Math.random() * 8,
+      h: 6 + Math.random() * 8,
+      vy: 2 + Math.random() * 3,
+      vx: -1.5 + Math.random() * 3,
+      rot: Math.random() * Math.PI,
+      vr: -0.1 + Math.random() * 0.2,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let frames = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      frames++;
+      if (frames < 260) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    tick();
+  }
+
+  /* ---------- WELCOME ---------- */
+  $('#welcomeStart').addEventListener('click', () => {
+    show('home');
+    setTimeout(() => openEditor(), 250);
+  });
+
+  /* ---------- BOOT ---------- */
+  $('#year').textContent = new Date().getFullYear();
+
+  (async function boot() {
+    // Restore existing session first (fixes "login page shown again after refresh")
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      await syncUser(session.user);
+      const params = new URLSearchParams(location.search);
+      if (params.get('u')) openPublicProfile(params.get('u'));
+      else show('home');
+    } else {
       show('home');
     }
+    loadPosts();
 
-    /* ------------------------------------------------------------
-       COPY TO CLIPBOARD
-    ------------------------------------------------------------ */
-    async function copyToClipboard(text) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-          return true;
-        }
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); document.body.removeChild(ta);
-        return true;
-      } catch { return false; }
-    }
-
-    /* ------------------------------------------------------------
-       PUBLIC PROFILE (anyone can view via ?u=slug)
-    ------------------------------------------------------------ */
-    async function openPublicProfile(slug) {
-      show('publicprofile');
-      const container = $('#publicProfileBody');
-      container.innerHTML = `<div class="skeleton" style="height:200px"></div>`;
-
-      // Load profile via RPC (anon-safe)
-      const { data: profileRows, error: profErr } = await supabase
-        .rpc('get_profile_by_slug', { slug });
-
-      if (profErr || !profileRows || profileRows.length === 0) {
-        container.innerHTML = emptyState('Profile not found', 'No blog with that name exists (yet).', false);
-        $('#publicPostGrid').innerHTML = '';
-        return;
-      }
-
-      const p = profileRows[0];
-      const name = p.username || 'anonymous';
-      const blogUrl = `${SITE_BASE}?u=${encodeURIComponent(slug)}`;
-      const isOwner = state.user && state.user.id === p.id;
-
-      container.innerHTML = `
-        <div class="profile-head">
-          <div class="profile-avatar">${
-            p.avatar_url
-              ? `<img src="${esc(p.avatar_url)}" alt="" />`
-              : esc(initials(name))
-          }</div>
-          <div class="profile-info">
-            <h1>@${esc(slug)}</h1>
-            <p>${esc(name)}</p>
-            ${p.bio ? `<p style="margin-top:6px;font-size:13px">${esc(p.bio)}</p>` : ''}
-            <div class="blog-url" id="copyPublicUrl" title="Click to copy">
-              <svg class="icon icon-sm"><use href="#i-link"/></svg>
-              <span>Share: ?u=${esc(slug)}</span>
-            </div>
-          </div>
-          <div class="profile-stats">
-            <div class="stat"><b id="pubStatCount">0</b><span>Articles</span></div>
-            ${isOwner ? `
-              <div class="stat" style="cursor:pointer" id="goToMyProfile">
-                <b style="font-size:14px">Edit</b><span>Profile</span>
-              </div>
-            ` : ''}
-          </div>
-        </div>`;
-
-      $('#copyPublicUrl').addEventListener('click', () => {
-        copyToClipboard(blogUrl).then(ok =>
-          toast(ok ? 'Blog link copied!' : 'Could not copy', ok ? 'success' : 'error')
-        );
-      });
-      $('#goToMyProfile')?.addEventListener('click', () => show('profile'));
-
-      // Load published posts for this user
-      const { data: posts, error: postErr } = await supabase
-        .from('posts')
-        .select(POST_SELECT)
-        .eq('user_id', p.id)
-        .eq('published', true)
-        .order('created_at', { ascending: false });
-
-      if (postErr) {
-        $('#publicPostGrid').innerHTML = emptyState('Could not load posts', postErr.message, false);
-        return;
-      }
-
-      $('#pubStatCount').textContent = (posts || []).length;
-
-      const grid = $('#publicPostGrid');
-      if (!posts || !posts.length) {
-        grid.innerHTML = emptyState('No articles yet', 'This blogger hasn\'t published anything yet.', false);
-        return;
-      }
-      grid.innerHTML = posts.map(postCardHTML).join('');
-      $$('.post-card', grid).forEach(card => {
-        card.addEventListener('click', () => openArticle(card.dataset.id));
-      });
-    }
-
-    /* ------------------------------------------------------------
-       OWNER PROFILE
-    ------------------------------------------------------------ */
-    async function loadProfile() {
-      if (!state.user) return;
-      const name = state.profile?.username || 'user';
-      const slug = state.profile?.blog_slug || name;
-      const blogUrl = `${SITE_BASE}?u=${encodeURIComponent(slug)}`;
-
-      $('#profileBody').innerHTML = `
-        <div class="profile-head">
-          <div class="profile-avatar">${
-            state.profile?.avatar_url
-              ? `<img src="${esc(state.profile.avatar_url)}" alt="" />`
-              : esc(initials(name))
-          }</div>
-          <div class="profile-info">
-            <h1>${esc(name)}</h1>
-            <p>${esc(state.user.email || '')}</p>
-            <div class="blog-url" id="copyBlogUrl" title="Click to copy">
-              <svg class="icon icon-sm"><use href="#i-link"/></svg>
-              <span>Share: ?u=${esc(slug)}</span>
-            </div>
-            ${state.profile?.bio ? `<p style="margin-top:8px;font-size:13px">${esc(state.profile.bio)}</p>` : ''}
-          </div>
-          <div class="profile-stats">
-            <div class="stat"><b id="statTotal">0</b><span>Articles</span></div>
-            <div class="stat"><b id="statPublished">0</b><span>Published</span></div>
-            <div class="stat"><b id="statDrafts">0</b><span>Drafts</span></div>
-          </div>
-        </div>
-
-        <div class="share-banner">
-          <svg class="icon"><use href="#i-share"/></svg>
-          <div class="info">
-            <b>Your blog is live!</b>
-            <span>Share this link with friends and family:<br /><b>${esc(blogUrl)}</b></span>
-          </div>
-          <button class="copy-btn" id="copyBlogBtn">
-            <svg class="icon icon-sm"><use href="#i-copy"/></svg> Copy link
-          </button>
-        </div>`;
-
-      $('#copyBlogUrl').addEventListener('click', () => {
-        copyToClipboard(blogUrl).then(ok => toast(ok ? 'Blog link copied!' : 'Could not copy', ok ? 'success' : 'error'));
-      });
-      $('#copyBlogBtn').addEventListener('click', () => {
-        copyToClipboard(blogUrl).then(ok => toast(ok ? 'Blog link copied!' : 'Could not copy', ok ? 'success' : 'error'));
-      });
-
-      const { data, error } = await supabase
-        .from('posts')
-        .select('id,title,excerpt,content,cover_url,tags,published,created_at,profiles(username,blog_slug,avatar_url)')
-        .eq('user_id', state.user.id)
-        .order('created_at', { ascending: false });
-
-      if (error) { toast(error.message, 'error'); return; }
-
-      const list = data || [];
-      $('#statTotal').textContent = list.length;
-      $('#statPublished').textContent = list.filter(p => p.published).length;
-      $('#statDrafts').textContent = list.filter(p => !p.published).length;
-
-      const grid = $('#myPostGrid');
-      if (!list.length) {
-        grid.innerHTML = emptyState('Nothing here yet', 'Your published and draft articles will appear here.');
-        return;
-      }
-      grid.innerHTML = list.map(postCardHTML).join('');
-      $$('.post-card', grid).forEach(card => {
-        card.addEventListener('click', () => openArticle(card.dataset.id));
-      });
-    }
-
-    $('#editProfileBtn').addEventListener('click', () => {
-      if (!state.user) return show('auth');
-      openWizard(true);
-    });
-
-    /* ------------------------------------------------------------
-       ONBOARDING WIZARD
-    ------------------------------------------------------------ */
-    const WIZARD_TOTAL = 4;
-    let wizardEditMode = false;
-
-    function openWizard(editMode = false) {
-      if (!requireAuth()) return;
-      wizardEditMode = editMode;
-      state.wizardStep = 1;
-
-      const p = state.profile || {};
-      state.wizardData = {
-        displayName: p.username || '',
-        username: p.username || '',
-        avatarUrl: p.avatar_url || '',
-        slug: p.blog_slug || '',
-        bio: p.bio || '',
-        location: '', interests: '', firstPostTitle: ''
-      };
-
-      $('#wzDisplayName').value = state.wizardData.displayName;
-      $('#wzUsername').value = state.wizardData.username;
-      $('#wzAvatar').value = state.wizardData.avatarUrl;
-      $('#wzSlug').value = state.wizardData.slug;
-      $('#wzBio').value = state.wizardData.bio;
-      $('#wzLocation').value = '';
-      $('#wzInterests').value = '';
-      $('#wzFirstPostTitle').value = '';
-      $('#avatarPreview').innerHTML = p.avatar_url
-        ? `<img src="${esc(p.avatar_url)}" alt="" />`
-        : esc(initials(state.wizardData.username || '?'));
-
-      $('#wizardTitle').textContent = editMode ? 'Edit your profile' : "Let's set up your blog";
-      $('#wizardSub').textContent = editMode
-        ? 'Update your details and save.'
-        : 'Just a few quick steps and you\'re ready to publish.';
-
-      $('#slugPreviewInline').textContent = state.wizardData.slug || 'your-name';
-      updateSlugStatus(state.wizardData.slug);
-      renderWizard();
-      show('onboarding');
-      setTimeout(() => $('#wzDisplayName').focus(), 200);
-    }
-
-    function renderWizard() {
-      $$('.wstep-panel').forEach(p => {
-        p.classList.toggle('active', Number(p.dataset.panel) === state.wizardStep);
-      });
-      $$('.wstep').forEach(s => {
-        const n = Number(s.dataset.step);
-        s.classList.toggle('active', n === state.wizardStep);
-        s.classList.toggle('done', n < state.wizardStep);
-      });
-
-      const backBtn = $('#wzBack');
-      const nextBtn = $('#wzNext');
-      const finishBtn = $('#wzFinish');
-      const skipBtn = $('#wzSkip');
-
-      backBtn.style.visibility = state.wizardStep === 1 ? 'hidden' : 'visible';
-      nextBtn.classList.toggle('hidden', state.wizardStep === WIZARD_TOTAL);
-      finishBtn.classList.toggle('hidden', state.wizardStep !== WIZARD_TOTAL);
-      skipBtn.classList.toggle('hidden', state.wizardStep === WIZARD_TOTAL);
-
-      if (state.wizardStep === 4) renderReview();
-      const slug = state.wizardData.slug || 'your-name';
-      $('#reviewUrlText').textContent = `?u=${slug}`;
-      $('#slugPreviewInline').textContent = slug;
-    }
-
-    function validateStep(step) {
-      const d = state.wizardData;
-      if (step === 1) {
-        if (!d.displayName || d.displayName.trim().length < 2)
-          return 'Please enter a display name (at least 2 characters).';
-        if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(d.username))
-          return 'Username must be 3–24 characters (letters, numbers, _ . -).';
-        return null;
-      }
-      if (step === 2) {
-        if (!d.slug) return 'Please choose a blog URL.';
-        if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(d.slug))
-          return 'URL must be lowercase letters, numbers, hyphens (3–30 chars).';
-        return null;
-      }
-      return null;
-    }
-
-    async function checkSlugAvailability(slug) {
-      if (!slug || !/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) return false;
-      if (wizardEditMode && state.profile?.blog_slug === slug) return true;
-      const { data, error } = await supabase.rpc('is_slug_available', { slug });
-      if (error) { console.warn(error); return false; }
-      return data === true;
-    }
-
-    function updateSlugStatus(slug) {
-      const el = $('#slugStatus');
-      el.className = 'slug-status';
-      el.innerHTML = '';
-      if (!slug) return;
-
-      if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) {
-        el.classList.add('bad');
-        el.innerHTML = '<svg class="icon"><use href="#i-alert"/></svg> Invalid';
-        return;
-      }
-      if (wizardEditMode && state.profile?.blog_slug === slug) {
-        el.classList.add('ok');
-        el.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> Yours';
-        return;
-      }
-
-      el.classList.add('checking');
-      el.innerHTML = '<svg class="icon" style="animation:spin 1s linear infinite"><use href="#i-loader"/></svg> Checking…';
-
-      clearTimeout(updateSlugStatus._t);
-      updateSlugStatus._t = setTimeout(async () => {
-        const ok = await checkSlugAvailability(slug);
-        el.className = 'slug-status ' + (ok ? 'ok' : 'bad');
-        el.innerHTML = ok
-          ? '<svg class="icon"><use href="#i-check"/></svg> Available'
-          : '<svg class="icon"><use href="#i-alert"/></svg> Taken';
-      }, 400);
-    }
-
-    $('#wzSlug').addEventListener('input', (e) => {
-      const raw = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
-      e.target.value = raw;
-      state.wizardData.slug = raw;
-      $('#slugPreviewInline').textContent = raw || 'your-name';
-      updateSlugStatus(raw);
-    });
-
-    $('#wzAvatar').addEventListener('input', (e) => {
-      const url = e.target.value.trim();
-      state.wizardData.avatarUrl = url;
-      const preview = $('#avatarPreview');
-      if (url) preview.innerHTML = `<img src="${esc(url)}" alt="" onerror="this.remove()" />`;
-      else preview.textContent = initials(state.wizardData.username || '?');
-    });
-
-    $('#wzUsername').addEventListener('input', (e) => {
-      state.wizardData.username = e.target.value.trim();
-      if (!$('#wzAvatar').value) {
-        $('#avatarPreview').textContent = initials(state.wizardData.username || '?');
-      }
-    });
-    $('#wzDisplayName').addEventListener('input', (e) => state.wizardData.displayName = e.target.value.trim());
-    $('#wzBio').addEventListener('input', (e) => state.wizardData.bio = e.target.value);
-    $('#wzLocation').addEventListener('input', (e) => state.wizardData.location = e.target.value.trim());
-    $('#wzInterests').addEventListener('input', (e) => state.wizardData.interests = e.target.value);
-    $('#wzFirstPostTitle').addEventListener('input', (e) => state.wizardData.firstPostTitle = e.target.value.trim());
-
-    $('#wzBack').addEventListener('click', () => {
-      if (state.wizardStep > 1) { state.wizardStep--; renderWizard(); }
-    });
-
-    $('#wzNext').addEventListener('click', async () => {
-      const err = validateStep(state.wizardStep);
-      if (err) return toast(err, 'error');
-      if (state.wizardStep === 2) {
-        const ok = await checkSlugAvailability(state.wizardData.slug);
-        if (!ok) {
-          updateSlugStatus(state.wizardData.slug);
-          return toast('That blog URL is taken. Try another.', 'error');
-        }
-      }
-      if (state.wizardStep < WIZARD_TOTAL) {
-        state.wizardStep++;
-        renderWizard();
-      }
-    });
-
-    $('#wzSkip').addEventListener('click', () => finishWizard(true));
-    $('#wzFinish').addEventListener('click', () => finishWizard(false));
-
-    function renderReview() {
-      const d = state.wizardData;
-      const slug = d.slug || 'your-name';
-      $('#reviewCard').innerHTML = `
-        <div class="review-row"><div class="rk">Display name</div><div class="rv">${esc(d.displayName || '—')}</div></div>
-        <div class="review-row"><div class="rk">Username</div><div class="rv">@${esc(d.username || '—')}</div></div>
-        <div class="review-row"><div class="rk">Blog URL</div><div class="rv url"><svg class="icon icon-sm"><use href="#i-link"/></svg>?u=${esc(slug)}</div></div>
-        <div class="review-row"><div class="rk">Bio</div><div class="rv">${d.bio ? esc(d.bio) : '<span style="color:var(--muted)">Not set</span>'}</div></div>
-        ${d.location ? `<div class="review-row"><div class="rk">Location</div><div class="rv">${esc(d.location)}</div></div>` : ''}
-        ${d.interests ? `<div class="review-row"><div class="rk">Interests</div><div class="rv">${esc(d.interests)}</div></div>` : ''}
-        ${d.firstPostTitle ? `<div class="review-row"><div class="rk">First post</div><div class="rv">${esc(d.firstPostTitle)}</div></div>` : ''}
-      `;
-    }
-
-    async function finishWizard(skipped) {
-      if (!state.user) return show('auth');
-      const d = state.wizardData;
-
-      let slug = d.slug || (d.username ? d.username.toLowerCase() : '');
-      if (!slug) return toast('Please choose a blog URL.', 'error');
-
-      if (!skipped) {
-        if (!d.displayName || !d.username) return toast('Please complete step 1.', 'error');
-        if (!d.slug) return toast('Please choose a blog URL.', 'error');
-        const ok = await checkSlugAvailability(d.slug);
-        if (!ok) return toast('That blog URL is taken. Try another.', 'error');
-      } else {
-        if (!d.username) d.username = state.profile?.username || state.user.email.split('@')[0];
-        if (!d.slug) d.slug = (state.profile?.blog_slug || d.username).toLowerCase();
-      }
-
-      const btn = skipped ? $('#wzSkip') : $('#wzFinish');
-      btn.disabled = true;
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = 'Saving…';
-
-      try {
-        const updates = {
-          username: d.username,
-          blog_slug: d.slug,
-          avatar_url: d.avatarUrl || null,
-          bio: d.bio || null
-        };
-        const { error: updErr } = await supabase
-          .from('profiles').update(updates).eq('id', state.user.id);
-        if (updErr) {
-          if (updErr.code === '23505')
-            throw new Error('That username or blog URL is already taken. Please choose another.');
-          throw updErr;
-        }
-
-        const { data: fresh } = await supabase
-          .from('profiles').select('*').eq('id', state.user.id).maybeSingle();
-        state.profile = fresh;
-
-        if (!skipped && d.firstPostTitle) {
-          await supabase.from('posts').insert({
-            user_id: state.user.id,
-            title: d.firstPostTitle,
-            excerpt: '',
-            content: 'Your first post — start writing here!',
-            published: false
-          });
-        }
-
-        toast(skipped ? 'Saved — you can finish setup anytime.' : 'Your blog is ready! 🎉');
-        await loadPosts();
+    // Keep state in sync on auth changes
+    supabase.auth.onAuthStateChange(async (_evt, session) => {
+      if (session?.user) await syncUser(session.user);
+      else {
+        state.user = null; state.profile = null;
+        applyBlogTheme(DEFAULT_THEME);
         renderNav();
-        await loadProfile();
-        show('profile');
-      } catch (err) {
-        console.error(err);
-        toast(err.message || 'Could not save. Please try again.', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
       }
-    }
-
-    /* ------------------------------------------------------------
-       WELCOME → WIZARD
-    ------------------------------------------------------------ */
-    $('#welcomeStart').addEventListener('click', () => {
-      if (!state.user) { show('auth'); return; }
-      openWizard(false);
     });
+  })();
+</script>
 
-    /* ------------------------------------------------------------
-       CONFETTI
-    ------------------------------------------------------------ */
-    let confettiFrame = null;
-    function launchConfetti() {
-      const canvas = $('#confettiCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      let w = canvas.width = window.innerWidth;
-      let h = canvas.height = window.innerHeight;
-
-      const colors = ['#6d5efc', '#a855f7', '#22d3ee', '#f59e0b', '#ef4444', '#22c55e', '#ec4899'];
-      const particles = [];
-      for (let i = 0; i < 160; i++) {
-        particles.push({
-          x: Math.random() * w, y: Math.random() * h - h * 0.5,
-          w: Math.random() * 8 + 5, h: Math.random() * 6 + 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          vx: (Math.random() - 0.5) * 3, vy: Math.random() * 2 + 1.5,
-          rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.15,
-          opacity: 1
-        });
-      }
-      let start = Date.now();
-      function animate() {
-        const elapsed = Date.now() - start;
-        ctx.clearRect(0, 0, w, h);
-        particles.forEach(p => {
-          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.rot += p.rotSpeed;
-          if (p.y > h + 40) p.opacity = 0;
-          if (p.opacity > 0) {
-            ctx.save();
-            ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-            ctx.globalAlpha = p.opacity;
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-            ctx.restore();
-          }
-        });
-        if (elapsed < 3800 && particles.some(p => p.opacity > 0)) {
-          confettiFrame = requestAnimationFrame(animate);
-        } else {
-          ctx.clearRect(0, 0, w, h);
-        }
-      }
-      if (confettiFrame) cancelAnimationFrame(confettiFrame);
-      animate();
-      window.addEventListener('resize', () => {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      }, { once: true });
-    }
-
-    /* ------------------------------------------------------------
-       BOOT — also handles ?u=slug deep link
-    ------------------------------------------------------------ */
-    async function boot() {
-      $('#year').textContent = new Date().getFullYear();
-
-      const { data: { session } } = await supabase.auth.getSession();
-      await syncUser(session?.user ?? null);
-
-      await loadPosts();
-      setAuthTab('login');
-
-      // Deep link: ?u=slug[&p=postId]
-      const params = new URLSearchParams(window.location.search);
-      const u = params.get('u');
-      const p = params.get('p');
-
-      if (u) {
-        if (p) {
-          await openArticle(p);
-        } else {
-          await openPublicProfile(u);
-        }
-      } else {
-        show('home');
-      }
-
-      supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'INITIAL_SESSION') return;
-        setTimeout(async () => {
-          await syncUser(session?.user ?? null);
-          if (event === 'SIGNED_OUT') {
-            resetWelcomeFlag();
-            show('home');
-          }
-          if (state.view === 'profile') loadProfile();
-        }, 0);
-      });
-    }
-
-    boot();
-  </script>
 </body>
 </html>

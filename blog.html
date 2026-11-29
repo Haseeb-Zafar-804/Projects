@@ -465,9 +465,7 @@
       display:flex;align-items:center;justify-content:space-between;
       padding:22px 36px 0;gap:6px;
     }
-    .wstep{
-      display:flex;align-items:center;gap:8px;flex:1;min-width:0;
-    }
+    .wstep{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
     .wstep-dot{
       width:28px;height:28px;border-radius:50%;flex:0 0 auto;
       display:grid;place-items:center;
@@ -480,13 +478,8 @@
       background:linear-gradient(135deg,var(--accent),var(--accent-2));
       color:#fff;box-shadow:0 0 0 4px rgba(109,94,252,.2);
     }
-    .wstep.done .wstep-dot{
-      border-color:var(--success);background:var(--success);color:#fff;
-    }
-    .wstep-label{
-      font-size:12.5px;font-weight:600;color:var(--muted);
-      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    }
+    .wstep.done .wstep-dot{border-color:var(--success);background:var(--success);color:#fff}
+    .wstep-label{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .wstep.active .wstep-label{color:var(--text)}
     .wstep-line{flex:1;height:2px;background:var(--border);margin:0 4px;border-radius:2px;min-width:12px}
     .wstep.done .wstep-line{background:var(--success)}
@@ -514,7 +507,6 @@
     .wizard-field textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
     .wizard-field textarea{min-height:140px;line-height:1.7;resize:vertical}
 
-    /* Blog URL input with live check */
     .slug-input-wrap{
       display:flex;align-items:stretch;
       border-radius:var(--radius-sm);border:1px solid var(--border);
@@ -523,14 +515,13 @@
     }
     .slug-input-wrap:focus-within{border-color:var(--accent);box-shadow:var(--ring)}
     .slug-prefix{
-      padding:13px 12px 13px 16px;color:var(--muted);font-size:14px;
+      padding:13px 12px 13px 16px;color:var(--muted);
       display:flex;align-items:center;gap:2px;
       border-right:1px solid var(--border);background:var(--card-2);
       font-weight:600;white-space:nowrap;font-size:13px;
     }
     .slug-input-wrap input{
-      border:none;background:transparent;flex:1;padding-left:10px;
-      border-radius:0;
+      border:none;background:transparent;flex:1;padding-left:10px;border-radius:0;
     }
     .slug-input-wrap input:focus{box-shadow:none;border:none}
     .slug-status{
@@ -542,8 +533,8 @@
     .slug-status.bad{color:var(--danger)}
     .slug-status.checking{color:var(--muted)}
     .slug-status .icon{width:14px;height:14px}
+    @keyframes spin{to{transform:rotate(360deg)}}
 
-    /* Avatar picker */
     .avatar-picker{display:flex;align-items:center;gap:18px;margin-bottom:8px}
     .avatar-preview{
       width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
@@ -556,7 +547,6 @@
     .avatar-info{flex:1;min-width:0}
     .avatar-info p{margin:0 0 8px;color:var(--muted);font-size:13px;line-height:1.5}
 
-    /* Review summary */
     .review-card{
       background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;
       padding:18px;margin-bottom:18px;
@@ -592,7 +582,7 @@
     .share-banner .icon{color:var(--accent);width:22px;height:22px;flex:0 0 auto}
     .share-banner .info{flex:1;min-width:180px}
     .share-banner .info b{display:block;font-size:14.5px;margin-bottom:2px}
-    .share-banner .info span{font-size:12.5px;color:var(--muted)}
+    .share-banner .info span{font-size:12.5px;color:var(--muted);word-break:break-all}
     .share-banner .copy-btn{
       display:inline-flex;align-items:center;gap:6px;
       padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;
@@ -643,8 +633,7 @@
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="i-feather" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
       <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
-      <line x1="16" y1="8" x2="2" y2="22"/>
-      <line x1="17.5" y1="15" x2="9" y2="15"/>
+      <line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>
     </symbol>
     <symbol id="i-home" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
       <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
@@ -753,18 +742,10 @@
       <line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
       <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
     </symbol>
-    <symbol id="i-sparkles" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
-      <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/>
-    </symbol>
     <symbol id="i-globe" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
       <circle cx="12" cy="12" r="10"/>
       <line x1="2" y1="12" x2="22" y2="12"/>
       <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-    </symbol>
-    <symbol id="i-image" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
-      <rect x="3" y="3" width="18" height="18" rx="2"/>
-      <circle cx="8.5" cy="8.5" r="1.5"/>
-      <polyline points="21 15 16 10 5 21"/>
     </symbol>
   </svg>
 
@@ -858,6 +839,15 @@
         <div class="article" id="articleBody"></div>
       </section>
 
+      <!-- ---------- PUBLIC PROFILE (viewed by anyone via ?u=slug) ---------- -->
+      <section class="view" id="view-publicprofile">
+        <div id="publicProfileBody"></div>
+        <div class="section-head" style="margin-top:30px">
+          <h2><svg class="icon"><use href="#i-book"/></svg> Articles</h2>
+        </div>
+        <div class="post-grid" id="publicPostGrid"></div>
+      </section>
+
       <!-- ---------- EDITOR ---------- -->
       <section class="view" id="view-editor">
         <div class="editor">
@@ -911,7 +901,7 @@
         </div>
       </section>
 
-      <!-- ---------- PROFILE ---------- -->
+      <!-- ---------- PROFILE (self) ---------- -->
       <section class="view" id="view-profile">
         <div id="profileBody"></div>
         <div class="section-head" style="margin-top:30px">
@@ -1052,7 +1042,7 @@
             </div>
 
             <div class="wizard-body">
-              <!-- STEP 1: IDENTITY -->
+              <!-- STEP 1 -->
               <div class="wstep-panel active" data-panel="1">
                 <h2>Who's blogging?</h2>
                 <p class="hint">Pick a display name and an avatar so readers know who you are.</p>
@@ -1077,7 +1067,7 @@
                 </div>
               </div>
 
-              <!-- STEP 2: BLOG URL -->
+              <!-- STEP 2 -->
               <div class="wstep-panel" data-panel="2">
                 <h2>Choose your blog URL</h2>
                 <p class="hint">This is the link you'll share with family and friends. Pick something short and memorable.</p>
@@ -1085,11 +1075,14 @@
                 <div class="wizard-field">
                   <label for="wzSlug"><svg class="icon icon-sm"><use href="#i-globe"/></svg> Blog URL *</label>
                   <div class="slug-input-wrap">
-                    <span class="slug-prefix" id="slugPrefix">inkwell.app/</span>
+                    <span class="slug-prefix">?u=</span>
                     <input id="wzSlug" type="text" placeholder="jane-doe" maxlength="30" autocomplete="off" spellcheck="false" />
                     <span class="slug-status" id="slugStatus"></span>
                   </div>
-                  <p style="margin:6px 0 0;font-size:12px;color:var(--muted)">Lowercase letters, numbers, and hyphens (3–30 characters).</p>
+                  <p style="margin:6px 0 0;font-size:12px;color:var(--muted)">
+                    Your link will look like:
+                    <b>…/blog.html?u=<span id="slugPreviewInline">jane-doe</span></b>
+                  </p>
                 </div>
 
                 <div class="wizard-field">
@@ -1098,7 +1091,7 @@
                 </div>
               </div>
 
-              <!-- STEP 3: ABOUT -->
+              <!-- STEP 3 -->
               <div class="wstep-panel" data-panel="3">
                 <h2>A little more about you</h2>
                 <p class="hint">These details show up on your profile and help your family recognize your blog.</p>
@@ -1121,7 +1114,7 @@
                 <p class="hint" style="margin-top:6px">You can always add or edit posts later.</p>
               </div>
 
-              <!-- STEP 4: REVIEW -->
+              <!-- STEP 4 -->
               <div class="wstep-panel" data-panel="4">
                 <h2>Looking good! 🎉</h2>
                 <p class="hint">Here's what your blog will look like. You can go back and change anything.</p>
@@ -1129,7 +1122,7 @@
                 <div class="review-card" id="reviewCard"></div>
 
                 <p class="hint" style="font-size:12.5px;margin-top:6px">
-                  By finishing, your blog will be live at <b id="reviewUrlText">inkwell.app/your-name</b> — ready to share.
+                  Your shareable link: <b id="reviewUrlText">?u=your-name</b>
                 </p>
               </div>
 
@@ -1187,9 +1180,10 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     /* ------------------------------------------------------------
-       PUBLIC BLOG BASE (change if you host elsewhere)
+       PUBLIC BASE URL (your GitHub Pages address)
     ------------------------------------------------------------ */
-    const BLOG_BASE = 'https://inkwell.app/';
+    const SITE_BASE = 'https://haseeb-zafar-804.github.io/Projects/blog.html';
+    const BLOG_SHARE_PREFIX = `${SITE_BASE}?u=`;
 
     /* ------------------------------------------------------------
        HELPERS
@@ -1433,7 +1427,6 @@
 
         await syncUser(data.session.user);
 
-        // If onboarding not completed (no blog_slug set properly), send to wizard
         if (!welcomeAlreadyShown()) {
           markWelcomeShown();
           show('welcome');
@@ -1521,6 +1514,8 @@
       resetWelcomeFlag();
       closeDropdown();
       toast('Signed out');
+      // Clear ?u= from URL
+      history.replaceState(null, '', window.location.pathname);
       show('home');
     });
 
@@ -1574,6 +1569,7 @@
 
     function postCardHTML(post) {
       const author = post.profiles?.username || 'anonymous';
+      const slug = post.profiles?.blog_slug || author;
       const cover = post.cover_url
         ? `<img src="${esc(post.cover_url)}" alt="" loading="lazy" onerror="this.remove()" />`
         : `<span>${esc(initials(post.title))}</span>`;
@@ -1592,7 +1588,7 @@
                   ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
                   : esc(initials(author))
               }</span>
-              <span>${esc(author)}</span>
+              <span>@${esc(slug)}</span>
               <span class="meta-sep">
                 <svg class="icon icon-sm"><use href="#i-calendar"/></svg>${fmtDate(post.created_at)}
               </span>
@@ -1650,14 +1646,14 @@
         ${tags ? `<div class="tag-row" style="margin-bottom:14px">${tags}</div>` : ''}
         <h1>${esc(post.title)}</h1>
         <div class="article-meta">
-          <span class="who">
+          <a class="who" href="?u=${esc(authorSlug)}" id="authorLink" style="cursor:pointer">
             <span class="mini-avatar">${
               post.profiles?.avatar_url
                 ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
                 : esc(initials(author))
             }</span>
-            ${esc(author)}
-          </span>
+            @${esc(authorSlug)}
+          </a>
           <span>·</span>
           <span><svg class="icon icon-sm" style="vertical-align:-3px"><use href="#i-calendar"/></svg> ${fmtDate(post.created_at)}</span>
           <span>·</span>
@@ -1680,10 +1676,15 @@
       $('#backHome').addEventListener('click', () => show('home'));
       $('#editPost')?.addEventListener('click', () => openEditor(post));
       $('#deletePost')?.addEventListener('click', () => removePost(post.id));
+      $('#authorLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        openPublicProfile(authorSlug);
+      });
       $('#sharePostBtn')?.addEventListener('click', () => {
-        const url = `${BLOG_BASE}${authorSlug}/${post.id}`;
-        copyToClipboard(url);
-        toast('Link copied!');
+        const url = `${SITE_BASE}?u=${encodeURIComponent(authorSlug)}&p=${encodeURIComponent(post.id)}`;
+        copyToClipboard(url).then(ok =>
+          toast(ok ? 'Link copied!' : 'Could not copy', ok ? 'success' : 'error')
+        );
       });
     }
 
@@ -1801,13 +1802,95 @@
     }
 
     /* ------------------------------------------------------------
-       PROFILE
+       PUBLIC PROFILE (anyone can view via ?u=slug)
+    ------------------------------------------------------------ */
+    async function openPublicProfile(slug) {
+      show('publicprofile');
+      const container = $('#publicProfileBody');
+      container.innerHTML = `<div class="skeleton" style="height:200px"></div>`;
+
+      // Load profile via RPC (anon-safe)
+      const { data: profileRows, error: profErr } = await supabase
+        .rpc('get_profile_by_slug', { slug });
+
+      if (profErr || !profileRows || profileRows.length === 0) {
+        container.innerHTML = emptyState('Profile not found', 'No blog with that name exists (yet).', false);
+        $('#publicPostGrid').innerHTML = '';
+        return;
+      }
+
+      const p = profileRows[0];
+      const name = p.username || 'anonymous';
+      const blogUrl = `${SITE_BASE}?u=${encodeURIComponent(slug)}`;
+      const isOwner = state.user && state.user.id === p.id;
+
+      container.innerHTML = `
+        <div class="profile-head">
+          <div class="profile-avatar">${
+            p.avatar_url
+              ? `<img src="${esc(p.avatar_url)}" alt="" />`
+              : esc(initials(name))
+          }</div>
+          <div class="profile-info">
+            <h1>@${esc(slug)}</h1>
+            <p>${esc(name)}</p>
+            ${p.bio ? `<p style="margin-top:6px;font-size:13px">${esc(p.bio)}</p>` : ''}
+            <div class="blog-url" id="copyPublicUrl" title="Click to copy">
+              <svg class="icon icon-sm"><use href="#i-link"/></svg>
+              <span>Share: ?u=${esc(slug)}</span>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="stat"><b id="pubStatCount">0</b><span>Articles</span></div>
+            ${isOwner ? `
+              <div class="stat" style="cursor:pointer" id="goToMyProfile">
+                <b style="font-size:14px">Edit</b><span>Profile</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>`;
+
+      $('#copyPublicUrl').addEventListener('click', () => {
+        copyToClipboard(blogUrl).then(ok =>
+          toast(ok ? 'Blog link copied!' : 'Could not copy', ok ? 'success' : 'error')
+        );
+      });
+      $('#goToMyProfile')?.addEventListener('click', () => show('profile'));
+
+      // Load published posts for this user
+      const { data: posts, error: postErr } = await supabase
+        .from('posts')
+        .select(POST_SELECT)
+        .eq('user_id', p.id)
+        .eq('published', true)
+        .order('created_at', { ascending: false });
+
+      if (postErr) {
+        $('#publicPostGrid').innerHTML = emptyState('Could not load posts', postErr.message, false);
+        return;
+      }
+
+      $('#pubStatCount').textContent = (posts || []).length;
+
+      const grid = $('#publicPostGrid');
+      if (!posts || !posts.length) {
+        grid.innerHTML = emptyState('No articles yet', 'This blogger hasn\'t published anything yet.', false);
+        return;
+      }
+      grid.innerHTML = posts.map(postCardHTML).join('');
+      $$('.post-card', grid).forEach(card => {
+        card.addEventListener('click', () => openArticle(card.dataset.id));
+      });
+    }
+
+    /* ------------------------------------------------------------
+       OWNER PROFILE
     ------------------------------------------------------------ */
     async function loadProfile() {
       if (!state.user) return;
       const name = state.profile?.username || 'user';
       const slug = state.profile?.blog_slug || name;
-      const blogUrl = `${BLOG_BASE}${slug}`;
+      const blogUrl = `${SITE_BASE}?u=${encodeURIComponent(slug)}`;
 
       $('#profileBody').innerHTML = `
         <div class="profile-head">
@@ -1821,7 +1904,7 @@
             <p>${esc(state.user.email || '')}</p>
             <div class="blog-url" id="copyBlogUrl" title="Click to copy">
               <svg class="icon icon-sm"><use href="#i-link"/></svg>
-              <span>${esc(blogUrl.replace(/^https?:\/\//, ''))}</span>
+              <span>Share: ?u=${esc(slug)}</span>
             </div>
             ${state.profile?.bio ? `<p style="margin-top:8px;font-size:13px">${esc(state.profile.bio)}</p>` : ''}
           </div>
@@ -1836,7 +1919,7 @@
           <svg class="icon"><use href="#i-share"/></svg>
           <div class="info">
             <b>Your blog is live!</b>
-            <span>Share this link with friends and family: <b>${esc(blogUrl)}</b></span>
+            <span>Share this link with friends and family:<br /><b>${esc(blogUrl)}</b></span>
           </div>
           <button class="copy-btn" id="copyBlogBtn">
             <svg class="icon icon-sm"><use href="#i-copy"/></svg> Copy link
@@ -1876,7 +1959,7 @@
 
     $('#editProfileBtn').addEventListener('click', () => {
       if (!state.user) return show('auth');
-      openWizard(true); // edit mode
+      openWizard(true);
     });
 
     /* ------------------------------------------------------------
@@ -1890,7 +1973,6 @@
       wizardEditMode = editMode;
       state.wizardStep = 1;
 
-      // Prefill from existing profile
       const p = state.profile || {};
       state.wizardData = {
         displayName: p.username || '',
@@ -1898,9 +1980,7 @@
         avatarUrl: p.avatar_url || '',
         slug: p.blog_slug || '',
         bio: p.bio || '',
-        location: '',
-        interests: '',
-        firstPostTitle: ''
+        location: '', interests: '', firstPostTitle: ''
       };
 
       $('#wzDisplayName').value = state.wizardData.displayName;
@@ -1915,12 +1995,12 @@
         ? `<img src="${esc(p.avatar_url)}" alt="" />`
         : esc(initials(state.wizardData.username || '?'));
 
-      // If edit mode, jump to step 1 with different label
       $('#wizardTitle').textContent = editMode ? 'Edit your profile' : "Let's set up your blog";
       $('#wizardSub').textContent = editMode
         ? 'Update your details and save.'
         : 'Just a few quick steps and you\'re ready to publish.';
 
+      $('#slugPreviewInline').textContent = state.wizardData.slug || 'your-name';
       updateSlugStatus(state.wizardData.slug);
       renderWizard();
       show('onboarding');
@@ -1928,19 +2008,15 @@
     }
 
     function renderWizard() {
-      // Panels
       $$('.wstep-panel').forEach(p => {
         p.classList.toggle('active', Number(p.dataset.panel) === state.wizardStep);
       });
-
-      // Step indicators
       $$('.wstep').forEach(s => {
         const n = Number(s.dataset.step);
         s.classList.toggle('active', n === state.wizardStep);
         s.classList.toggle('done', n < state.wizardStep);
       });
 
-      // Buttons
       const backBtn = $('#wzBack');
       const nextBtn = $('#wzNext');
       const finishBtn = $('#wzFinish');
@@ -1949,16 +2025,12 @@
       backBtn.style.visibility = state.wizardStep === 1 ? 'hidden' : 'visible';
       nextBtn.classList.toggle('hidden', state.wizardStep === WIZARD_TOTAL);
       finishBtn.classList.toggle('hidden', state.wizardStep !== WIZARD_TOTAL);
-
-      // Skip is only available before the last step
       skipBtn.classList.toggle('hidden', state.wizardStep === WIZARD_TOTAL);
 
-      // Review content
       if (state.wizardStep === 4) renderReview();
-
-      // Update the URL hint in the review panel
       const slug = state.wizardData.slug || 'your-name';
-      $('#reviewUrlText').textContent = `inkwell.app/${slug}`;
+      $('#reviewUrlText').textContent = `?u=${slug}`;
+      $('#slugPreviewInline').textContent = slug;
     }
 
     function validateStep(step) {
@@ -1968,22 +2040,19 @@
           return 'Please enter a display name (at least 2 characters).';
         if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(d.username))
           return 'Username must be 3–24 characters (letters, numbers, _ . -).';
-        // Uniqueness check for username (only if changed)
         return null;
       }
       if (step === 2) {
         if (!d.slug) return 'Please choose a blog URL.';
         if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(d.slug))
-          return 'URL must be lowercase letters, numbers, hyphens (3–30 chars) and start with a letter/number.';
+          return 'URL must be lowercase letters, numbers, hyphens (3–30 chars).';
         return null;
       }
-      if (step === 3) return null; // optional
       return null;
     }
 
     async function checkSlugAvailability(slug) {
       if (!slug || !/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) return false;
-      // Skip check if it's the user's own current slug (edit mode)
       if (wizardEditMode && state.profile?.blog_slug === slug) return true;
       const { data, error } = await supabase.rpc('is_slug_available', { slug });
       if (error) { console.warn(error); return false; }
@@ -1996,13 +2065,11 @@
       el.innerHTML = '';
       if (!slug) return;
 
-      // Local format check first
       if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) {
         el.classList.add('bad');
         el.innerHTML = '<svg class="icon"><use href="#i-alert"/></svg> Invalid';
         return;
       }
-
       if (wizardEditMode && state.profile?.blog_slug === slug) {
         el.classList.add('ok');
         el.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> Yours';
@@ -2012,7 +2079,6 @@
       el.classList.add('checking');
       el.innerHTML = '<svg class="icon" style="animation:spin 1s linear infinite"><use href="#i-loader"/></svg> Checking…';
 
-      // Debounced async check
       clearTimeout(updateSlugStatus._t);
       updateSlugStatus._t = setTimeout(async () => {
         const ok = await checkSlugAvailability(slug);
@@ -2023,15 +2089,14 @@
       }, 400);
     }
 
-    // Slug input live check
     $('#wzSlug').addEventListener('input', (e) => {
       const raw = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
       e.target.value = raw;
       state.wizardData.slug = raw;
+      $('#slugPreviewInline').textContent = raw || 'your-name';
       updateSlugStatus(raw);
     });
 
-    // Avatar preview live
     $('#wzAvatar').addEventListener('input', (e) => {
       const url = e.target.value.trim();
       state.wizardData.avatarUrl = url;
@@ -2040,41 +2105,25 @@
       else preview.textContent = initials(state.wizardData.username || '?');
     });
 
-    // Username input
     $('#wzUsername').addEventListener('input', (e) => {
       state.wizardData.username = e.target.value.trim();
       if (!$('#wzAvatar').value) {
         $('#avatarPreview').textContent = initials(state.wizardData.username || '?');
       }
     });
-    $('#wzDisplayName').addEventListener('input', (e) => {
-      state.wizardData.displayName = e.target.value.trim();
-    });
-    $('#wzBio').addEventListener('input', (e) => {
-      state.wizardData.bio = e.target.value;
-    });
-    $('#wzLocation').addEventListener('input', (e) => {
-      state.wizardData.location = e.target.value.trim();
-    });
-    $('#wzInterests').addEventListener('input', (e) => {
-      state.wizardData.interests = e.target.value;
-    });
-    $('#wzFirstPostTitle').addEventListener('input', (e) => {
-      state.wizardData.firstPostTitle = e.target.value.trim();
-    });
+    $('#wzDisplayName').addEventListener('input', (e) => state.wizardData.displayName = e.target.value.trim());
+    $('#wzBio').addEventListener('input', (e) => state.wizardData.bio = e.target.value);
+    $('#wzLocation').addEventListener('input', (e) => state.wizardData.location = e.target.value.trim());
+    $('#wzInterests').addEventListener('input', (e) => state.wizardData.interests = e.target.value);
+    $('#wzFirstPostTitle').addEventListener('input', (e) => state.wizardData.firstPostTitle = e.target.value.trim());
 
     $('#wzBack').addEventListener('click', () => {
-      if (state.wizardStep > 1) {
-        state.wizardStep--;
-        renderWizard();
-      }
+      if (state.wizardStep > 1) { state.wizardStep--; renderWizard(); }
     });
 
     $('#wzNext').addEventListener('click', async () => {
       const err = validateStep(state.wizardStep);
       if (err) return toast(err, 'error');
-
-      // Extra check: slug availability before advancing from step 2
       if (state.wizardStep === 2) {
         const ok = await checkSlugAvailability(state.wizardData.slug);
         if (!ok) {
@@ -2082,58 +2131,26 @@
           return toast('That blog URL is taken. Try another.', 'error');
         }
       }
-
       if (state.wizardStep < WIZARD_TOTAL) {
         state.wizardStep++;
         renderWizard();
       }
     });
 
-    $('#wzSkip').addEventListener('click', () => {
-      // Skipping is allowed — but profile data will still be saved with defaults
-      finishWizard(true);
-    });
-
+    $('#wzSkip').addEventListener('click', () => finishWizard(true));
     $('#wzFinish').addEventListener('click', () => finishWizard(false));
 
     function renderReview() {
       const d = state.wizardData;
       const slug = d.slug || 'your-name';
       $('#reviewCard').innerHTML = `
-        <div class="review-row">
-          <div class="rk">Display name</div>
-          <div class="rv">${esc(d.displayName || '—')}</div>
-        </div>
-        <div class="review-row">
-          <div class="rk">Username</div>
-          <div class="rv">@${esc(d.username || '—')}</div>
-        </div>
-        <div class="review-row">
-          <div class="rk">Blog URL</div>
-          <div class="rv url">
-            <svg class="icon icon-sm"><use href="#i-link"/></svg>
-            inkwell.app/${esc(slug)}
-          </div>
-        </div>
-        <div class="review-row">
-          <div class="rk">Bio</div>
-          <div class="rv">${d.bio ? esc(d.bio) : '<span style="color:var(--muted)">Not set</span>'}</div>
-        </div>
-        ${d.location ? `
-        <div class="review-row">
-          <div class="rk">Location</div>
-          <div class="rv">${esc(d.location)}</div>
-        </div>` : ''}
-        ${d.interests ? `
-        <div class="review-row">
-          <div class="rk">Interests</div>
-          <div class="rv">${esc(d.interests)}</div>
-        </div>` : ''}
-        ${d.firstPostTitle ? `
-        <div class="review-row">
-          <div class="rk">First post</div>
-          <div class="rv">${esc(d.firstPostTitle)}</div>
-        </div>` : ''}
+        <div class="review-row"><div class="rk">Display name</div><div class="rv">${esc(d.displayName || '—')}</div></div>
+        <div class="review-row"><div class="rk">Username</div><div class="rv">@${esc(d.username || '—')}</div></div>
+        <div class="review-row"><div class="rk">Blog URL</div><div class="rv url"><svg class="icon icon-sm"><use href="#i-link"/></svg>?u=${esc(slug)}</div></div>
+        <div class="review-row"><div class="rk">Bio</div><div class="rv">${d.bio ? esc(d.bio) : '<span style="color:var(--muted)">Not set</span>'}</div></div>
+        ${d.location ? `<div class="review-row"><div class="rk">Location</div><div class="rv">${esc(d.location)}</div></div>` : ''}
+        ${d.interests ? `<div class="review-row"><div class="rk">Interests</div><div class="rv">${esc(d.interests)}</div></div>` : ''}
+        ${d.firstPostTitle ? `<div class="review-row"><div class="rk">First post</div><div class="rv">${esc(d.firstPostTitle)}</div></div>` : ''}
       `;
     }
 
@@ -2141,21 +2158,15 @@
       if (!state.user) return show('auth');
       const d = state.wizardData;
 
-      // Validate slug even when skipping, unless it's empty (then fall back to username)
       let slug = d.slug || (d.username ? d.username.toLowerCase() : '');
-      if (!slug) {
-        toast('Please choose a blog URL.', 'error');
-        return;
-      }
+      if (!slug) return toast('Please choose a blog URL.', 'error');
 
-      // If not skipping, ensure required fields exist
       if (!skipped) {
         if (!d.displayName || !d.username) return toast('Please complete step 1.', 'error');
         if (!d.slug) return toast('Please choose a blog URL.', 'error');
         const ok = await checkSlugAvailability(d.slug);
         if (!ok) return toast('That blog URL is taken. Try another.', 'error');
       } else {
-        // Skipping: fill missing fields with sensible defaults
         if (!d.username) d.username = state.profile?.username || state.user.email.split('@')[0];
         if (!d.slug) d.slug = (state.profile?.blog_slug || d.username).toLowerCase();
       }
@@ -2166,53 +2177,39 @@
       btn.innerHTML = 'Saving…';
 
       try {
-        // Update profile
         const updates = {
           username: d.username,
           blog_slug: d.slug,
           avatar_url: d.avatarUrl || null,
           bio: d.bio || null
         };
-
         const { error: updErr } = await supabase
-          .from('profiles')
-          .update(updates)
-          .eq('id', state.user.id);
+          .from('profiles').update(updates).eq('id', state.user.id);
         if (updErr) {
-          // Username/slug collision
-          if (updErr.code === '23505') {
+          if (updErr.code === '23505')
             throw new Error('That username or blog URL is already taken. Please choose another.');
-          }
           throw updErr;
         }
 
-        // Refresh profile
         const { data: fresh } = await supabase
           .from('profiles').select('*').eq('id', state.user.id).maybeSingle();
         state.profile = fresh;
 
-        // Optional: create a first post if a title was provided
         if (!skipped && d.firstPostTitle) {
-          const { error: postErr } = await supabase.from('posts').insert({
+          await supabase.from('posts').insert({
             user_id: state.user.id,
             title: d.firstPostTitle,
             excerpt: '',
             content: 'Your first post — start writing here!',
             published: false
           });
-          if (postErr) console.warn('Could not create first post:', postErr.message);
         }
 
         toast(skipped ? 'Saved — you can finish setup anytime.' : 'Your blog is ready! 🎉');
         await loadPosts();
         renderNav();
-        if (wizardEditMode) {
-          await loadProfile();
-          show('profile');
-        } else {
-          await loadProfile();
-          show('profile');
-        }
+        await loadProfile();
+        show('profile');
       } catch (err) {
         console.error(err);
         toast(err.message || 'Could not save. Please try again.', 'error');
@@ -2253,7 +2250,6 @@
           opacity: 1
         });
       }
-
       let start = Date.now();
       function animate() {
         const elapsed = Date.now() - start;
@@ -2278,7 +2274,6 @@
       }
       if (confettiFrame) cancelAnimationFrame(confettiFrame);
       animate();
-
       window.addEventListener('resize', () => {
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
@@ -2286,7 +2281,7 @@
     }
 
     /* ------------------------------------------------------------
-       BOOT
+       BOOT — also handles ?u=slug deep link
     ------------------------------------------------------------ */
     async function boot() {
       $('#year').textContent = new Date().getFullYear();
@@ -2296,9 +2291,22 @@
 
       await loadPosts();
       setAuthTab('login');
-      show('home');
 
-      // onAuthStateChange only syncs user — never navigates
+      // Deep link: ?u=slug[&p=postId]
+      const params = new URLSearchParams(window.location.search);
+      const u = params.get('u');
+      const p = params.get('p');
+
+      if (u) {
+        if (p) {
+          await openArticle(p);
+        } else {
+          await openPublicProfile(u);
+        }
+      } else {
+        show('home');
+      }
+
       supabase.auth.onAuthStateChange((event, session) => {
         if (event === 'INITIAL_SESSION') return;
         setTimeout(async () => {

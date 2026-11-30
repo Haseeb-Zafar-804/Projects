@@ -533,6 +533,29 @@ footer{border-top:1px solid var(--border);padding:26px 0;position:relative;z-ind
   .article-actions{flex-direction:column}.article-actions .btn{width:100%}
   .analytics-grid{grid-template-columns:1fr}
 }
+.feedback-box{margin-top:36px;padding:28px;border-radius:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.feedback-box h3{margin:0 0 6px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.feedback-box h3 .icon{color:var(--accent)}
+.feedback-sub{color:var(--muted);font-size:13.5px;margin:0 0 18px;display:flex;align-items:center;gap:6px}
+.feedback-sub .icon{width:15px;height:15px;color:var(--accent-3);fill:var(--accent-3)}
+.star-row{display:flex;gap:6px;margin-bottom:16px}
+.star-btn{width:38px;height:38px;border:none;background:transparent;cursor:pointer;padding:0;display:grid;place-items:center;border-radius:10px;transition:transform .15s,background .15s;color:var(--border)}
+.star-btn .icon{width:26px;height:26px;fill:transparent;transition:fill .2s,color .2s}
+.star-btn:hover{transform:scale(1.12);background:var(--card-2)}
+.star-btn.active{color:var(--accent-3)}
+.star-btn.active .icon{fill:var(--accent-3)}
+.feedback-box textarea{width:100%;padding:12px 15px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--border);color:var(--text);resize:vertical;min-height:90px;font-family:inherit;font-size:14px}
+.feedback-box textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+.feedback-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;flex-wrap:wrap}
+.feedback-list{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.fb-item{padding:14px 16px;border-radius:12px;background:var(--bg-soft);border:1px solid var(--border)}
+.fb-item .fb-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fb-item .fb-stars{display:flex;gap:1px}
+.fb-item .fb-stars .icon{width:13px;height:13px;fill:var(--accent-3);color:var(--accent-3)}
+.fb-item .fb-stars .icon.off{fill:var(--border);color:var(--border)}
+.fb-item .fb-name{font-size:12.5px;font-weight:700}
+.fb-item .fb-date{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.fb-item p{margin:0;font-size:13.5px;color:var(--text);line-height:1.55}
 </style>
 </head>
 <body>
@@ -1308,69 +1331,257 @@ footer{border-top:1px solid var(--border);padding:26px 0;position:relative;z-ind
     setTimeout(() => $('#searchInput')?.focus(), 150);
   });
 
-  /* ---------- ARTICLE ---------- */
-  async function openArticle(id) {
-    show('post');
-    const container = $('#articleBody'); if (!container) return;
-    container.innerHTML = `<div class="skeleton" style="height:400px"></div>`;
-    const { data: post, error } = await supabase.from('posts').select(POST_SELECT).eq('id', id).maybeSingle();
-    if (error || !post) {
-      container.innerHTML = emptyState('Article not found','It may have been removed.', false);
-      return;
-    }
-    const author = post.profiles?.username || 'anonymous';
-    const authorSlug = post.profiles?.blog_slug || author;
-    const isAuthor = state.user && state.user.id === post.user_id;
-    const articleHtml = post.content_html
-      ? post.content_html
-      : esc(post.content || '').split(/\n{2,}/).filter(Boolean).map(p => `<p>${p.replace(/\n/g,'<br />')}</p>`).join('');
-    const tags = (post.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
-
-    // Track page view
-    trackPageView(post.id);
-
-    container.innerHTML = `
-      <button class="back-btn" id="backHome"><svg class="icon"><use href="#i-arrow-left"/></svg> Back to articles</button>
-      ${tags ? `<div class="tag-row" style="margin-bottom:14px">${tags}</div>` : ''}
-      <h1>${esc(post.title)}</h1>
-      <div class="article-meta">
-        <a class="who" id="authorLink">
-          <span class="mini-avatar">${post.profiles?.avatar_url
-            ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
-            : esc(initials(author))}</span>
-          <span>@${esc(authorSlug)}</span>
-        </a>
-        <span>·</span>
-        <span><svg class="icon icon-sm" style="vertical-align:middle;margin-right:4px"><use href="#i-calendar"/></svg>${fmtDate(post.created_at)}</span>
-        <span>·</span>
-        <span><svg class="icon icon-sm" style="vertical-align:middle;margin-right:4px"><use href="#i-clock"/></svg>${readingTime(post.content || post.content_html || '')} min read</span>
-      </div>
-      ${post.cover_url ? `<div class="article-hero"><img src="${esc(post.cover_url)}" alt="${esc(post.title)}" /></div>` : ''}
-      <div class="article-content">${articleHtml}</div>
-      <div class="article-actions">
-        <button class="btn btn-ghost" id="shareBtn"><svg class="icon"><use href="#i-share"/></svg> Share</button>
-        ${isAuthor ? `<button class="btn btn-ghost" id="editPostBtn"><svg class="icon"><use href="#i-edit"/></svg> Edit</button>
-        <button class="btn btn-danger" id="deletePostBtn"><svg class="icon"><use href="#i-trash"/></svg> Delete</button>` : ''}
-      </div>`;
-
-    $('#backHome')?.addEventListener('click', () => show('home'));
-    $('#authorLink')?.addEventListener('click', () => openPublicProfile(authorSlug));
-    $('#shareBtn')?.addEventListener('click', async () => {
-      const url = `${SITE_BASE}?post=${post.id}`;
-      const ok = await copyToClipboard(url);
-      toast(ok ? 'Link copied to clipboard' : 'Could not copy link', ok ? 'success' : 'error');
-    });
-    if (isAuthor) {
-      $('#editPostBtn')?.addEventListener('click', () => openEditor(post));
-      $('#deletePostBtn')?.addEventListener('click', async () => {
-        if (!confirm('Delete this article permanently?')) return;
-        const { error } = await supabase.from('posts').delete().eq('id', post.id);
-        if (error) return toast(error.message, 'error');
-        toast('Article deleted'); show('home'); loadPosts();
-      });
-    }
-    if (state.profile?.blog_theme?.preset) applyThemeTemplate(state.profile.blog_theme.preset);
+/* ---------- ARTICLE ---------- */
+async function openArticle(id) {
+  show('post');
+  const container = $('#articleBody'); if (!container) return;
+  container.innerHTML = `<div class="skeleton" style="height:400px"></div>`;
+  const { data: post, error } = await supabase.from('posts').select(POST_SELECT).eq('id', id).maybeSingle();
+  if (error || !post) {
+    container.innerHTML = emptyState('Article not found','It may have been removed.', false);
+    return;
   }
+  const author = post.profiles?.username || 'anonymous';
+  const authorSlug = post.profiles?.blog_slug || author;
+  const isAuthor = state.user && state.user.id === post.user_id;
+  const articleHtml = post.content_html
+    ? post.content_html
+    : esc(post.content || '').split(/\n{2,}/).filter(Boolean).map(p => `<p>${p.replace(/\n/g,'<br />')}</p>`).join('');
+  const tags = (post.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+
+  // Track page view
+  trackPageView(post.id);
+
+  container.innerHTML = `
+    <button class="back-btn" id="backHome"><svg class="icon"><use href="#i-arrow-left"/></svg> Back to articles</button>
+    ${tags ? `<div class="tag-row" style="margin-bottom:14px">${tags}</div>` : ''}
+    <h1>${esc(post.title)}</h1>
+    <div class="article-meta">
+      <a class="who" id="authorLink">
+        <span class="mini-avatar">${post.profiles?.avatar_url
+          ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
+          : esc(initials(author))}</span>
+        <span>@${esc(authorSlug)}</span>
+      </a>
+      <span>·</span>
+      <span><svg class="icon icon-sm" style="vertical-align:middle;margin-right:4px"><use href="#i-calendar"/></svg>${fmtDate(post.created_at)}</span>
+      <span>·</span>
+      <span><svg class="icon icon-sm" style="vertical-align:middle;margin-right:4px"><use href="#i-clock"/></svg>${readingTime(post.content || post.content_html || '')} min read</span>
+    </div>
+    ${post.cover_url ? `<div class="article-hero"><img src="${esc(post.cover_url)}" alt="${esc(post.title)}" /></div>` : ''}
+    <div class="article-content">${articleHtml}</div>
+    <div class="article-actions">
+      <button class="btn btn-ghost" id="shareBtn"><svg class="icon"><use href="#i-share"/></svg> Share</button>
+      ${isAuthor ? `<button class="btn btn-ghost" id="editPostBtn"><svg class="icon"><use href="#i-edit"/></svg> Edit</button>
+      <button class="btn btn-danger" id="deletePostBtn"><svg class="icon"><use href="#i-trash"/></svg> Delete</button>` : ''}
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <h3><svg class="icon"><use href="#i-star"/></svg> Rate this article</h3>
+      <p class="feedback-sub" id="feedbackAvg">Be the first to rate it.</p>
+      <div class="star-row" id="starRow">
+        <button class="star-btn" data-star="1" aria-label="1 star"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button class="star-btn" data-star="2" aria-label="2 stars"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button class="star-btn" data-star="3" aria-label="3 stars"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button class="star-btn" data-star="4" aria-label="4 stars"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button class="star-btn" data-star="5" aria-label="5 stars"><svg class="icon"><use href="#i-star"/></svg></button>
+      </div>
+      <textarea id="feedbackText" placeholder="Share your thoughts (optional)…" maxlength="500"></textarea>
+      <div class="feedback-actions">
+        <button class="btn btn-primary btn-sm" id="submitFeedback"><svg class="icon icon-sm"><use href="#i-check"/></svg> Submit feedback</button>
+      </div>
+      <div class="feedback-list" id="feedbackList"></div>
+    </div>`;
+
+  $('#backHome')?.addEventListener('click', () => show('home'));
+  $('#authorLink')?.addEventListener('click', () => openPublicProfile(authorSlug));
+  $('#shareBtn')?.addEventListener('click', async () => {
+    const url = `${SITE_BASE}?post=${post.id}`;
+    const ok = await copyToClipboard(url);
+    toast(ok ? 'Link copied to clipboard' : 'Could not copy link', ok ? 'success' : 'error');
+  });
+  if (isAuthor) {
+    $('#editPostBtn')?.addEventListener('click', () => openEditor(post));
+    $('#deletePostBtn')?.addEventListener('click', async () => {
+      if (!confirm('Delete this article permanently?')) return;
+      const { error } = await supabase.from('posts').delete().eq('id', post.id);
+      if (error) return toast(error.message, 'error');
+      toast('Article deleted'); show('home'); loadPosts();
+    });
+  }
+  if (state.profile?.blog_theme?.preset) applyThemeTemplate(state.profile.blog_theme.preset);
+
+/* ---------- ARTICLE ---------- */
+async function openArticle(id) {
+  show('post');
+  const container = $('#articleBody'); if (!container) return;
+  container.innerHTML = `<div class="skeleton" style="height:400px"></div>`;
+  const { data: post, error } = await supabase.from('posts').select(POST_SELECT).eq('id', id).maybeSingle();
+  if (error || !post) {
+    container.innerHTML = emptyState('Article not found','It may have been removed.', false);
+    return;
+  }
+  const author = post.profiles?.username || 'anonymous';
+  const authorSlug = post.profiles?.blog_slug || author;
+  const isAuthor = state.user && state.user.id === post.user_id;
+  const articleHtml = post.content_html
+    ? post.content_html
+    : esc(post.content || '').split(/\n{2,}/).filter(Boolean).map(p => `<p>${p.replace(/\n/g,'<br />')}</p>`).join('');
+  const tags = (post.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+
+  // Track page view
+  trackPageView(post.id);
+
+  container.innerHTML = `
+    <button class="back-btn" id="backHome"><svg class="icon"><use href="#i-arrow-left"/></svg> Back to articles</button>
+    ${tags ? `<div class="tag-row" style="margin-bottom:14px">${tags}</div>` : ''}
+    <h1>${esc(post.title)}</h1>
+    <div class="article-meta">
+      <a class="who" id="authorLink">
+        <span class="mini-avatar">${post.profiles?.avatar_url
+          ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
+          : esc(initials(author))}</span>
+        <span>@${esc(authorSlug)}</span>
+      </a>
+      <span>·</span>
+      <span><svg class="icon icon-sm" style="vertical-align:middle;margin-right:4px"><use href="#i-calendar"/></svg>${fmtDate(post.created_at)}</span>
+      <span>·</span>
+      <span><svg class="icon icon-sm" style="vertical-align:middle;margin-right:4px"><use href="#i-clock"/></svg>${readingTime(post.content || post.content_html || '')} min read</span>
+    </div>
+    ${post.cover_url ? `<div class="article-hero"><img src="${esc(post.cover_url)}" alt="${esc(post.title)}" /></div>` : ''}
+    <div class="article-content">${articleHtml}</div>
+    <div class="article-actions">
+      <button class="btn btn-ghost" id="shareBtn"><svg class="icon"><use href="#i-share"/></svg> Share</button>
+      ${isAuthor ? `<button class="btn btn-ghost" id="editPostBtn"><svg class="icon"><use href="#i-edit"/></svg> Edit</button>
+      <button class="btn btn-danger" id="deletePostBtn"><svg class="icon"><use href="#i-trash"/></svg> Delete</button>` : ''}
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <h3><svg class="icon"><use href="#i-star"/></svg> Rate this article</h3>
+      <p class="feedback-sub" id="feedbackAvg">Be the first to rate it.</p>
+      <div class="star-row" id="starRow">
+        <button class="star-btn" data-star="1" aria-label="1 star"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button class="star-btn" data-star="2" aria-label="2 stars"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button class="star-btn" data-star="3" aria-label="3 stars"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button class="star-btn" data-star="4" aria-label="4 stars"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button class="star-btn" data-star="5" aria-label="5 stars"><svg class="icon"><use href="#i-star"/></svg></button>
+      </div>
+      <textarea id="feedbackText" placeholder="Share your thoughts (optional)…" maxlength="500"></textarea>
+      <div class="feedback-actions">
+        <button class="btn btn-primary btn-sm" id="submitFeedback"><svg class="icon icon-sm"><use href="#i-check"/></svg> Submit feedback</button>
+      </div>
+      <div class="feedback-list" id="feedbackList"></div>
+    </div>`;
+
+  $('#backHome')?.addEventListener('click', () => show('home'));
+  $('#authorLink')?.addEventListener('click', () => openPublicProfile(authorSlug));
+  $('#shareBtn')?.addEventListener('click', async () => {
+    const url = `${SITE_BASE}?post=${post.id}`;
+    const ok = await copyToClipboard(url);
+    toast(ok ? 'Link copied to clipboard' : 'Could not copy link', ok ? 'success' : 'error');
+  });
+  if (isAuthor) {
+    $('#editPostBtn')?.addEventListener('click', () => openEditor(post));
+    $('#deletePostBtn')?.addEventListener('click', async () => {
+      if (!confirm('Delete this article permanently?')) return;
+      const { error } = await supabase.from('posts').delete().eq('id', post.id);
+      if (error) return toast(error.message, 'error');
+      toast('Article deleted'); show('home'); loadPosts();
+    });
+  }
+  if (state.profile?.blog_theme?.preset) applyThemeTemplate(state.profile.blog_theme.preset);
+
+  // Feedback hooks — inside openArticle, post is defined
+  bindFeedbackStars();
+  loadFeedback(post.id);
+}
+
+/* ============================================================
+   ARTICLE FEEDBACK ENGINE — uses existing public.reviews table
+   ============================================================ */
+const fbState = { rating: 0, postId: null };
+
+function renderFbStars(n) {
+  document.querySelectorAll('#starRow .star-btn').forEach(b =>
+    b.classList.toggle('active', +b.dataset.star <= n));
+}
+
+function bindFeedbackStars() {
+  document.querySelectorAll('#starRow .star-btn').forEach(b => {
+    if (b.dataset.bound === '1') return;
+    b.dataset.bound = '1';
+    b.addEventListener('mouseenter', () => renderFbStars(+b.dataset.star));
+    b.addEventListener('mouseleave', () => renderFbStars(fbState.rating));
+    b.addEventListener('click', () => {
+      fbState.rating = +b.dataset.star;
+      renderFbStars(fbState.rating);
+    });
+  });
+}
+
+async function loadFeedback(postId) {
+  fbState.postId = postId;
+  fbState.rating = 0;
+  renderFbStars(0);
+  const t = document.getElementById('feedbackText'); if (t) t.value = '';
+
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('rating,comment,created_at,user_id,profiles(username,avatar_url)')
+    .eq('post_id', postId)
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  const listEl = document.getElementById('feedbackList');
+  const avgEl  = document.getElementById('feedbackAvg');
+
+  if (error || !data || !data.length) {
+    if (listEl) listEl.innerHTML = '';
+    if (avgEl)  avgEl.textContent = 'Be the first to rate it.';
+    return;
+  }
+
+  const avg = (data.reduce((s, r) => s + (r.rating || 0), 0) / data.length).toFixed(1);
+  if (avgEl) avgEl.innerHTML = `<svg class="icon"><use href="#i-star"/></svg> ${avg} average · ${data.length} rating${data.length > 1 ? 's' : ''}`;
+
+  const mine = data.find(r => r.user_id === state.user?.id);
+  if (mine) { fbState.rating = mine.rating; renderFbStars(mine.rating); }
+
+  if (listEl) listEl.innerHTML = data.map(r => {
+    const stars = Array.from({ length: 5 }, (_, i) =>
+      `<svg class="icon ${i < r.rating ? '' : 'off'}"><use href="#i-star"/></svg>`).join('');
+    const name = r.profiles?.username || 'Anonymous';
+    return `<div class="fb-item">
+      <div class="fb-head">
+        <span class="fb-stars">${stars}</span>
+        <span class="fb-name">${esc(name)}</span>
+        <span class="fb-date">${fmtDate(r.created_at)}</span>
+      </div>
+      ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
+    </div>`;
+  }).join('');
+}
+
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('#submitFeedback');
+  if (!btn) return;
+  if (!state.user) return toast('Please sign in to leave feedback.', 'error');
+  if (!fbState.rating) return toast('Pick a star rating first.', 'error');
+
+  const comment = document.getElementById('feedbackText')?.value.trim() || '';
+
+  const { error } = await supabase.from('reviews').upsert({
+    post_id: fbState.postId,
+    user_id: state.user.id,
+    rating: fbState.rating,
+    comment: comment || null
+  }, { onConflict: 'post_id,user_id' });
+
+  if (error) return toast('Could not save feedback: ' + error.message, 'error');
+  toast('Thanks for your feedback!');
+  const t = document.getElementById('feedbackText'); if (t) t.value = '';
+  await loadFeedback(fbState.postId);
+})};
 
   /* ---------- PUBLIC PROFILE ---------- */
   async function openPublicProfile(slug) {
@@ -1427,171 +1638,206 @@ footer{border-top:1px solid var(--border);padding:26px 0;position:relative;z-ind
     return 'desktop';
   }
 
-  const COUNTRY_NAMES = {
-    US:'United States',GB:'United Kingdom',CA:'Canada',DE:'Germany',FR:'France',IN:'India',
-    PK:'Pakistan',AU:'Australia',JP:'Japan',BR:'Brazil',NL:'Netherlands',ES:'Spain',
-    IT:'Italy',CN:'China',RU:'Russia',KR:'South Korea',MX:'Mexico',ID:'Indonesia',
-    NG:'Nigeria',ZA:'South Africa',EG:'Egypt',TR:'Turkey',SA:'Saudi Arabia',AE:'UAE',
-    SE:'Sweden',NO:'Norway',DK:'Denmark',FI:'Finland',PL:'Poland',UA:'Ukraine',
-    AR:'Argentina',CL:'Chile',CO:'Colombia',PH:'Philippines',VN:'Vietnam',TH:'Thailand',
-    MY:'Malaysia',SG:'Singapore',BD:'Bangladesh',LK:'Sri Lanka',NP:'Nepal'
-  };
-  const COUNTRY_FLAGS = {
-    US:'🇺🇸',GB:'🇬🇧',CA:'🇨🇦',DE:'🇩🇪',FR:'🇫🇷',IN:'🇮🇳',PK:'🇵🇰',AU:'🇦🇺',
-    JP:'🇯🇵',BR:'🇧🇷',NL:'🇳🇱',ES:'🇪🇸',IT:'🇮🇹',CN:'🇨🇳',RU:'🇷🇺',KR:'🇰🇷',
-    MX:'🇲🇽',ID:'🇮🇩',NG:'🇳🇬',ZA:'🇿🇦',EG:'🇪🇬',TR:'🇹🇷',SA:'🇸🇦',AE:'🇦🇪',
-    SE:'🇸🇪',NO:'🇳🇴',DK:'🇩🇰',FI:'🇫🇮',PL:'🇵🇱',UA:'🇺🇦',AR:'🇦🇷',CL:'🇨🇱',
-    CO:'🇨🇴',PH:'🇵🇭',VN:'🇻🇳',TH:'🇹🇭',MY:'🇲🇾',SG:'🇸🇬',BD:'🇧🇩',LK:'🇱🇰',NP:'🇳🇵'
-  };
-  const getFlag = (code) => COUNTRY_FLAGS[code] || '🌍';
-  const getCountryName = (code) => COUNTRY_NAMES[code] || code || 'Unknown';
+ /* ============================================================
+   COUNTRIES — full ISO 3166-1 alpha-2 map
+   Flag emoji is generated from the code (no hardcoded table → no mojibake)
+   ============================================================ */
+const COUNTRY_NAMES = {
+  AF:'Afghanistan',AL:'Albania',DZ:'Algeria',AD:'Andorra',AO:'Angola',AG:'Antigua and Barbuda',AR:'Argentina',AM:'Armenia',AU:'Australia',AT:'Austria',AZ:'Azerbaijan',
+  BS:'Bahamas',BH:'Bahrain',BD:'Bangladesh',BB:'Barbados',BY:'Belarus',BE:'Belgium',BZ:'Belize',BJ:'Benin',BT:'Bhutan',BO:'Bolivia',BA:'Bosnia and Herzegovina',BW:'Botswana',BR:'Brazil',BN:'Brunei',BG:'Bulgaria',BF:'Burkina Faso',BI:'Burundi',
+  CV:'Cabo Verde',KH:'Cambodia',CM:'Cameroon',CA:'Canada',CF:'Central African Republic',TD:'Chad',CL:'Chile',CN:'China',CO:'Colombia',KM:'Comoros',CG:'Congo',CD:'DR Congo',CR:'Costa Rica',CI:"Côte d'Ivoire",HR:'Croatia',CU:'Cuba',CY:'Cyprus',CZ:'Czechia',
+  DK:'Denmark',DJ:'Djibouti',DM:'Dominica',DO:'Dominican Republic',
+  EC:'Ecuador',EG:'Egypt',SV:'El Salvador',GQ:'Equatorial Guinea',ER:'Eritrea',EE:'Estonia',SZ:'Eswatini',ET:'Ethiopia',
+  FJ:'Fiji',FI:'Finland',FR:'France',
+  GA:'Gabon',GM:'Gambia',GE:'Georgia',DE:'Germany',GH:'Ghana',GR:'Greece',GD:'Grenada',GT:'Guatemala',GN:'Guinea',GW:'Guinea-Bissau',GY:'Guyana',
+  HT:'Haiti',HN:'Honduras',HU:'Hungary',
+  IS:'Iceland',IN:'India',ID:'Indonesia',IR:'Iran',IQ:'Iraq',IE:'Ireland',IL:'Israel',IT:'Italy',
+  JM:'Jamaica',JP:'Japan',JO:'Jordan',
+  KZ:'Kazakhstan',KE:'Kenya',KI:'Kiribati',KP:'North Korea',KR:'South Korea',KW:'Kuwait',KG:'Kyrgyzstan',
+  LA:'Laos',LV:'Latvia',LB:'Lebanon',LS:'Lesotho',LR:'Liberia',LY:'Libya',LI:'Liechtenstein',LT:'Lithuania',LU:'Luxembourg',
+  MG:'Madagascar',MW:'Malawi',MY:'Malaysia',MV:'Maldives',ML:'Mali',MT:'Malta',MH:'Marshall Islands',MR:'Mauritania',MU:'Mauritius',MX:'Mexico',FM:'Micronesia',MD:'Moldova',MC:'Monaco',MN:'Mongolia',ME:'Montenegro',MA:'Morocco',MZ:'Mozambique',MM:'Myanmar',
+  NA:'Namibia',NR:'Nauru',NP:'Nepal',NL:'Netherlands',NZ:'New Zealand',NI:'Nicaragua',NE:'Niger',NG:'Nigeria',MK:'North Macedonia',NO:'Norway',
+  OM:'Oman',
+  PK:'Pakistan',PW:'Palau',PA:'Panama',PG:'Papua New Guinea',PY:'Paraguay',PE:'Peru',PH:'Philippines',PL:'Poland',PT:'Portugal',
+  QA:'Qatar',
+  RO:'Romania',RU:'Russia',RW:'Rwanda',
+  KN:'Saint Kitts and Nevis',LC:'Saint Lucia',VC:'Saint Vincent and the Grenadines',WS:'Samoa',SM:'San Marino',ST:'Sao Tome and Principe',SA:'Saudi Arabia',SN:'Senegal',RS:'Serbia',SC:'Seychelles',SL:'Sierra Leone',SG:'Singapore',SK:'Slovakia',SI:'Slovenia',SB:'Solomon Islands',SO:'Somalia',ZA:'South Africa',SS:'South Sudan',ES:'Spain',LK:'Sri Lanka',SD:'Sudan',SR:'Suriname',SE:'Sweden',CH:'Switzerland',SY:'Syria',
+  TW:'Taiwan',TJ:'Tajikistan',TZ:'Tanzania',TH:'Thailand',TL:'Timor-Leste',TG:'Togo',TO:'Tonga',TT:'Trinidad and Tobago',TN:'Tunisia',TR:'Türkiye',TM:'Turkmenistan',TV:'Tuvalu',
+  UG:'Uganda',UA:'Ukraine',AE:'United Arab Emirates',GB:'United Kingdom',US:'United States',UY:'Uruguay',UZ:'Uzbekistan',
+  VU:'Vanuatu',VA:'Vatican City',VE:'Venezuela',VN:'Vietnam',
+  YE:'Yemen',ZM:'Zambia',ZW:'Zimbabwe',
+  XK:'Kosovo',PS:'Palestine',HK:'Hong Kong',MO:'Macao',
+  PR:'Puerto Rico',GU:'Guam',VI:'US Virgin Islands',AS:'American Samoa',MP:'Northern Mariana Islands',
+  BM:'Bermuda',KY:'Cayman Islands',GI:'Gibraltar',GG:'Guernsey',JE:'Jersey',IM:'Isle of Man',
+  FO:'Faroe Islands',GL:'Greenland',AX:'Åland Islands',RE:'Réunion',GP:'Guadeloupe',MQ:'Martinique',
+  GF:'French Guiana',PF:'French Polynesia',NC:'New Caledonia',AW:'Aruba',CW:'Curaçao',SX:'Sint Maarten',
+  BQ:'Caribbean Netherlands',TC:'Turks and Caicos Islands',VG:'British Virgin Islands',AI:'Anguilla',
+  MS:'Montserrat',BL:'Saint Barthélemy',MF:'Saint Martin',PM:'Saint Pierre and Miquelon',WF:'Wallis and Futuna'
+};
 
-  async function loadAnalytics() {
-    if (!state.user) return show('auth');
-    const body = $('#analyticsBody'); if (!body) return;
-    body.innerHTML = `<div class="skeleton" style="height:300px"></div>`;
+/* Generate flag emoji from ISO2 code (no hardcoded table) */
+function getFlag(code) {
+  if (!code || code.length !== 2) return '🌐';
+  try {
+    return String.fromCodePoint(
+      ...[...code.toUpperCase()].map(c => 0x1F1E6 + (c.charCodeAt(0) - 65))
+    );
+  } catch { return '🌐'; }
+}
+function getCountryName(code) {
+  if (!code) return 'Unknown';
+  return COUNTRY_NAMES[code.toUpperCase()] || code.toUpperCase();
+}
 
-    const rangeDays = parseInt($('#analyticsRange')?.value || '30', 10);
-    const since = new Date();
-    since.setDate(since.getDate() - rangeDays);
+/* ============================================================
+   ANALYTICS
+   ============================================================ */
+async function loadAnalytics() {
+  if (!state.user) return show('auth');
+  const body = $('#analyticsBody'); if (!body) return;
+  body.innerHTML = `<div class="skeleton" style="height:300px"></div>`;
 
-    // Get user's posts
-    const { data: posts } = await supabase.from('posts').select('id,title').eq('user_id', state.user.id);
-    const postIds = (posts || []).map(p => p.id);
-    const postMap = Object.fromEntries((posts || []).map(p => [p.id, p.title]));
+  const rangeDays = parseInt($('#analyticsRange')?.value || '30', 10);
+  const since = new Date();
+  since.setDate(since.getDate() - rangeDays);
 
-    if (!postIds.length) {
-      body.innerHTML = `<div class="analytics-empty"><svg class="icon"><use href="#i-chart"/></svg><h3>No analytics yet</h3><p>Publish an article to start collecting views.</p></div>`;
-      return;
-    }
+  // Get user's posts
+  const { data: posts } = await supabase.from('posts').select('id,title').eq('user_id', state.user.id);
+  const postIds = (posts || []).map(p => p.id);
+  const postMap = Object.fromEntries((posts || []).map(p => [p.id, p.title]));
 
-    const { data: views, error } = await supabase
-      .from('page_views')
-      .select('*')
-      .in('post_id', postIds)
-      .gte('created_at', since.toISOString())
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      body.innerHTML = `<div class="analytics-empty"><p>Could not load analytics: ${esc(error.message)}</p></div>`;
-      return;
-    }
-
-    const list = views || [];
-    if (!list.length) {
-      body.innerHTML = `<div class="analytics-empty"><svg class="icon"><use href="#i-chart"/></svg><h3>No views in this period</h3><p>Try a wider date range or share your articles to get more views.</p></div>`;
-      return;
-    }
-
-    // Metrics
-    const totalViews = list.length;
-    const uniqueCountries = new Set(list.map(v => v.country).filter(Boolean));
-    const uniqueDays = new Set(list.map(v => new Date(v.created_at).toISOString().slice(0,10)));
-    const avgPerDay = Math.round(totalViews / Math.max(1, uniqueDays.size));
-
-    // Countries
-    const countryCounts = {};
-    list.forEach(v => { const c = v.country || 'Unknown'; countryCounts[c] = (countryCounts[c]||0) + 1; });
-    const topCountries = Object.entries(countryCounts).sort((a,b) => b[1]-a[1]).slice(0, 8);
-    const maxCountryCount = topCountries[0]?.[1] || 1;
-
-    // Devices
-    const deviceCounts = { desktop:0, mobile:0, tablet:0, other:0 };
-    list.forEach(v => { const d = v.device || 'other'; if (deviceCounts[d] !== undefined) deviceCounts[d]++; else deviceCounts.other++; });
-    const totalDevices = Object.values(deviceCounts).reduce((a,b) => a+b, 0) || 1;
-
-    // Daily chart (last 14 days)
-    const chartDays = Math.min(rangeDays, 14);
-    const dailyData = [];
-    for (let i = chartDays - 1; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0,10);
-      const count = list.filter(v => new Date(v.created_at).toISOString().slice(0,10) === key).length;
-      dailyData.push({ label: d.toLocaleDateString(undefined,{month:'short',day:'numeric'}), count });
-    }
-    const maxDaily = Math.max(1, ...dailyData.map(d => d.count));
-
-    // Recent visits
-    const recent = list.slice(0, 15);
-
-    body.innerHTML = `
-      <div class="analytics-grid">
-        <div class="metric-card">
-          <div class="metric-icon pv"><svg class="icon"><use href="#i-eye"/></svg></div>
-          <div class="metric-info"><b>${totalViews}</b><span>Page Views</span></div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-icon uv"><svg class="icon"><use href="#i-trending-up"/></svg></div>
-          <div class="metric-info"><b>${avgPerDay}</b><span>Avg / Day</span></div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-icon countries"><svg class="icon"><use href="#i-globe"/></svg></div>
-          <div class="metric-info"><b>${uniqueCountries.size}</b><span>Countries</span></div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-icon avg"><svg class="icon"><use href="#i-users"/></svg></div>
-          <div class="metric-info"><b>${uniqueDays.size}</b><span>Active Days</span></div>
-        </div>
-      </div>
-
-      <div class="analytics-panels">
-        <div class="analytics-panel">
-          <h3><svg class="icon"><use href="#i-bar-chart"/></svg> Daily Views</h3>
-          <div class="bar-chart">
-            ${dailyData.map(d => `
-              <div class="bar-item">
-                <div class="bar" style="height:${Math.round((d.count/maxDaily)*100)}%" title="${d.count} views on ${d.label}"></div>
-                <span class="bar-label">${d.label.split(' ')[1]}</span>
-              </div>`).join('')}
-          </div>
-        </div>
-        <div class="analytics-panel">
-          <h3><svg class="icon"><use href="#i-globe"/></svg> Top Countries</h3>
-          <div class="country-list">
-            ${topCountries.map(([code, count]) => `
-              <div class="country-row">
-                <span class="country-flag">${getFlag(code)}</span>
-                <span class="country-name">${esc(getCountryName(code))}</span>
-                <div class="country-bar-wrap"><div class="country-bar" style="width:${Math.round((count/maxCountryCount)*100)}%"></div></div>
-                <span class="country-pct">${Math.round((count/totalViews)*100)}%</span>
-              </div>`).join('')}
-          </div>
-        </div>
-      </div>
-
-      <div class="analytics-panels">
-        <div class="analytics-panel">
-          <h3><svg class="icon"><use href="#i-monitor"/></svg> Devices</h3>
-          <div class="device-breakdown">
-            ${[['desktop','Desktop','#3b82f6'],['mobile','Mobile','#f97316'],['tablet','Tablet','#8b5cf6'],['other','Other','#64748b']].map(([key,label]) => `
-              <div class="device-row">
-                <span class="device-icon"><svg class="icon icon-sm"><use href="#i-${key==='desktop'?'monitor':key==='mobile'?'smartphone':key==='tablet'?'tablet':'monitor'}"/></svg></span>
-                <span style="width:70px;font-weight:600">${label}</span>
-                <div class="device-bar-wrap"><div class="device-bar ${key}" style="width:${Math.round((deviceCounts[key]/totalDevices)*100)}%"></div></div>
-                <span style="width:40px;text-align:right;font-weight:700;color:var(--muted);font-size:12.5px">${Math.round((deviceCounts[key]/totalDevices)*100)}%</span>
-              </div>`).join('')}
-          </div>
-        </div>
-        <div class="analytics-panel">
-          <h3><svg class="icon"><use href="#i-clock"/></svg> Recent Visits</h3>
-          <table class="recent-visits">
-            <thead><tr><th></th><th>Country</th><th>Device</th><th>Article</th><th>Date</th></tr></thead>
-            <tbody>
-              ${recent.map(v => `
-                <tr>
-                  <td class="flag-cell">${getFlag(v.country)}</td>
-                  <td>${esc(getCountryName(v.country))}</td>
-                  <td style="text-transform:capitalize">${esc(v.device || 'other')}</td>
-                  <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(postMap[v.post_id] || 'Unknown')}</td>
-                  <td>${fmtDate(v.created_at)}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>`;
+  if (!postIds.length) {
+    body.innerHTML = `<div class="analytics-empty"><svg class="icon"><use href="#i-chart"/></svg><h3>No analytics yet</h3><p>Publish an article to start collecting views.</p></div>`;
+    return;
   }
 
-  $('#analyticsRange')?.addEventListener('change', loadAnalytics);
+  const { data: views, error } = await supabase
+    .from('page_views')
+    .select('*')
+    .in('post_id', postIds)
+    .gte('created_at', since.toISOString())
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    body.innerHTML = `<div class="analytics-empty"><p>Could not load analytics: ${esc(error.message)}</p></div>`;
+    return;
+  }
+
+  const list = views || [];
+  if (!list.length) {
+    body.innerHTML = `<div class="analytics-empty"><svg class="icon"><use href="#i-chart"/></svg><h3>No views in this period</h3><p>Try a wider date range or share your articles to get more views.</p></div>`;
+    return;
+  }
+
+  // Metrics
+  const totalViews = list.length;
+  const uniqueCountries = new Set(list.map(v => v.country).filter(Boolean));
+  const uniqueDays = new Set(list.map(v => new Date(v.created_at).toISOString().slice(0,10)));
+  const avgPerDay = Math.round(totalViews / Math.max(1, uniqueDays.size));
+
+  // Countries
+  const countryCounts = {};
+  list.forEach(v => { const c = v.country || 'Unknown'; countryCounts[c] = (countryCounts[c]||0) + 1; });
+  const topCountries = Object.entries(countryCounts).sort((a,b) => b[1]-a[1]).slice(0, 8);
+  const maxCountryCount = topCountries[0]?.[1] || 1;
+
+  // Devices
+  const deviceCounts = { desktop:0, mobile:0, tablet:0, other:0 };
+  list.forEach(v => { const d = v.device || 'other'; if (deviceCounts[d] !== undefined) deviceCounts[d]++; else deviceCounts.other++; });
+  const totalDevices = Object.values(deviceCounts).reduce((a,b) => a+b, 0) || 1;
+
+  // Daily chart (last 14 days)
+  const chartDays = Math.min(rangeDays, 14);
+  const dailyData = [];
+  for (let i = chartDays - 1; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    const count = list.filter(v => new Date(v.created_at).toISOString().slice(0,10) === key).length;
+    dailyData.push({ label: d.toLocaleDateString(undefined,{month:'short',day:'numeric'}), count });
+  }
+  const maxDaily = Math.max(1, ...dailyData.map(d => d.count));
+
+  // Recent visits
+  const recent = list.slice(0, 15);
+
+  body.innerHTML = `
+    <div class="analytics-grid">
+      <div class="metric-card">
+        <div class="metric-icon pv"><svg class="icon"><use href="#i-eye"/></svg></div>
+        <div class="metric-info"><b>${totalViews}</b><span>Page Views</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon uv"><svg class="icon"><use href="#i-trending-up"/></svg></div>
+        <div class="metric-info"><b>${avgPerDay}</b><span>Avg / Day</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon countries"><svg class="icon"><use href="#i-globe"/></svg></div>
+        <div class="metric-info"><b>${uniqueCountries.size}</b><span>Countries</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon avg"><svg class="icon"><use href="#i-users"/></svg></div>
+        <div class="metric-info"><b>${uniqueDays.size}</b><span>Active Days</span></div>
+      </div>
+    </div>
+
+    <div class="analytics-panels">
+      <div class="analytics-panel">
+        <h3><svg class="icon"><use href="#i-bar-chart"/></svg> Daily Views</h3>
+        <div class="bar-chart">
+          ${dailyData.map(d => `
+            <div class="bar-item">
+              <div class="bar" style="height:${Math.round((d.count/maxDaily)*100)}%" title="${d.count} views on ${d.label}"></div>
+              <span class="bar-label">${d.label.split(' ')[1]}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="analytics-panel">
+        <h3><svg class="icon"><use href="#i-globe"/></svg> Top Countries</h3>
+        <div class="country-list">
+          ${topCountries.map(([code, count]) => `
+            <div class="country-row">
+              <span class="country-flag">${getFlag(code)}</span>
+              <span class="country-name">${esc(getCountryName(code))}</span>
+              <div class="country-bar-wrap"><div class="country-bar" style="width:${Math.round((count/maxCountryCount)*100)}%"></div></div>
+              <span class="country-pct">${Math.round((count/totalViews)*100)}%</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-panels">
+      <div class="analytics-panel">
+        <h3><svg class="icon"><use href="#i-monitor"/></svg> Devices</h3>
+        <div class="device-breakdown">
+          ${[['desktop','Desktop','#3b82f6'],['mobile','Mobile','#f97316'],['tablet','Tablet','#8b5cf6'],['other','Other','#64748b']].map(([key,label]) => `
+            <div class="device-row">
+              <span class="device-icon"><svg class="icon icon-sm"><use href="#i-${key==='desktop'?'monitor':key==='mobile'?'smartphone':key==='tablet'?'tablet':'monitor'}"/></svg></span>
+              <span style="width:70px;font-weight:600">${label}</span>
+              <div class="device-bar-wrap"><div class="device-bar ${key}" style="width:${Math.round((deviceCounts[key]/totalDevices)*100)}%"></div></div>
+              <span style="width:40px;text-align:right;font-weight:700;color:var(--muted);font-size:12.5px">${Math.round((deviceCounts[key]/totalDevices)*100)}%</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="analytics-panel">
+        <h3><svg class="icon"><use href="#i-clock"/></svg> Recent Visits</h3>
+        <table class="recent-visits">
+          <thead><tr><th></th><th>Country</th><th>Device</th><th>Article</th><th>Date</th></tr></thead>
+          <tbody>
+            ${recent.map(v => `
+              <tr>
+                <td class="flag-cell">${getFlag(v.country)}</td>
+                <td>${esc(getCountryName(v.country))}</td>
+                <td style="text-transform:capitalize">${esc(v.device || 'other')}</td>
+                <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(postMap[v.post_id] || 'Unknown')}</td>
+                <td>${fmtDate(v.created_at)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+$('#analyticsRange')?.addEventListener('change', loadAnalytics);
 
   /* ---------- EDITOR ---------- */
   let editingPost = null;

@@ -1376,19 +1376,14 @@ async function openArticle(id) {
       <button class="btn btn-danger" id="deletePostBtn"><svg class="icon"><use href="#i-trash"/></svg> Delete</button>` : ''}
     </div>
 
-    <div class="feedback-box" id="feedbackBox">
-      <h3><svg class="icon"><use href="#i-star"/></svg> Rate this article</h3>
-      <p class="feedback-sub" id="feedbackAvg">Be the first to rate it.</p>
-      <div class="star-row" id="starRow">
-        <button class="star-btn" data-star="1" aria-label="1 star"><svg class="icon"><use href="#i-star"/></svg></button>
-        <button class="star-btn" data-star="2" aria-label="2 stars"><svg class="icon"><use href="#i-star"/></svg></button>
-        <button class="star-btn" data-star="3" aria-label="3 stars"><svg class="icon"><use href="#i-star"/></svg></button>
-        <button class="star-btn" data-star="4" aria-label="4 stars"><svg class="icon"><use href="#i-star"/></svg></button>
-        <button class="star-btn" data-star="5" aria-label="5 stars"><svg class="icon"><use href="#i-star"/></svg></button>
-      </div>
-      <textarea id="feedbackText" placeholder="Share your thoughts (optional)…" maxlength="500"></textarea>
+        <div class="feedback-box" id="feedbackBox">
+      <h3><svg class="icon"><use href="#i-star"/></svg> Leave feedback</h3>
+      <p class="feedback-sub">Share your thoughts about this article.</p>
+      <textarea id="feedbackText" placeholder="What did you think? (optional)…" maxlength="500"></textarea>
       <div class="feedback-actions">
-        <button class="btn btn-primary btn-sm" id="submitFeedback"><svg class="icon icon-sm"><use href="#i-check"/></svg> Submit feedback</button>
+        <button class="btn btn-primary btn-sm" id="submitFeedback">
+          <svg class="icon icon-sm"><use href="#i-check"/></svg> Submit feedback
+        </button>
       </div>
       <div class="feedback-list" id="feedbackList"></div>
     </div>`;
@@ -1416,19 +1411,84 @@ async function openArticle(id) {
   show('post');
   const container = $('#articleBody'); if (!container) return;
   container.innerHTML = `<div class="skeleton" style="height:400px"></div>`;
-  const { data: post, error } = await supabase.from('posts').select(POST_SELECT).eq('id', id).maybeSingle();
+
+  const { data: post, error } = await supabase
+    .from('posts').select(POST_SELECT).eq('id', id).maybeSingle();
+
   if (error || !post) {
     container.innerHTML = emptyState('Article not found','It may have been removed.', false);
     return;
   }
+
   const author = post.profiles?.username || 'anonymous';
   const authorSlug = post.profiles?.blog_slug || author;
   const isAuthor = state.user && state.user.id === post.user_id;
   const articleHtml = post.content_html
     ? post.content_html
-    : esc(post.content || '').split(/\n{2,}/).filter(Boolean).map(p => `<p>${p.replace(/\n/g,'<br />')}</p>`).join('');
+    : esc(post.content || '').split(/\n{2,}/).filter(Boolean)
+        .map(p => `<p>${p.replace(/\n/g,'<br />')}</p>`).join('');
   const tags = (post.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
 
+  // Track page view
+  trackPageView(post.id);
+
+  container.innerHTML = `
+    <button class="back-btn" id="backHome"><svg class="icon"><use href="#i-arrow-left"/></svg> Back to articles</button>
+    ${tags ? `<div class="tag-row" style="margin-bottom:14px">${tags}</div>` : ''}
+    <h1>${esc(post.title)}</h1>
+    <div class="article-meta">
+      <a class="who" id="authorLink">
+        <span class="mini-avatar">${post.profiles?.avatar_url
+          ? `<img src="${esc(post.profiles.avatar_url)}" alt="" />`
+          : esc(initials(author))}</span>
+        <span>@${esc(authorSlug)}</span>
+      </a>
+      <span>·</span>
+      <span><svg class="icon icon-sm" style="vertical-align:middle;margin-right:4px"><use href="#i-calendar"/></svg>${fmtDate(post.created_at)}</span>
+      <span>·</span>
+      <span><svg class="icon icon-sm" style="vertical-align:middle;margin-right:4px"><use href="#i-clock"/></svg>${readingTime(post.content || post.content_html || '')} min read</span>
+    </div>
+    ${post.cover_url ? `<div class="article-hero"><img src="${esc(post.cover_url)}" alt="${esc(post.title)}" /></div>` : ''}
+    <div class="article-content">${articleHtml}</div>
+    <div class="article-actions">
+      <button class="btn btn-ghost" id="shareBtn"><svg class="icon"><use href="#i-share"/></svg> Share</button>
+      ${isAuthor ? `<button class="btn btn-ghost" id="editPostBtn"><svg class="icon"><use href="#i-edit"/></svg> Edit</button>
+      <button class="btn btn-danger" id="deletePostBtn"><svg class="icon"><use href="#i-trash"/></svg> Delete</button>` : ''}
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <h3><svg class="icon"><use href="#i-star"/></svg> Leave feedback</h3>
+      <p class="feedback-sub">Share your thoughts about this article.</p>
+      <textarea id="feedbackText" placeholder="What did you think? (optional)…" maxlength="500"></textarea>
+      <div class="feedback-actions">
+        <button class="btn btn-primary btn-sm" id="submitFeedback">
+          <svg class="icon icon-sm"><use href="#i-check"/></svg> Submit feedback
+        </button>
+      </div>
+      <div class="feedback-list" id="feedbackList"></div>
+    </div>`;
+
+  $('#backHome')?.addEventListener('click', () => show('home'));
+  $('#authorLink')?.addEventListener('click', () => openPublicProfile(authorSlug));
+  $('#shareBtn')?.addEventListener('click', async () => {
+    const url = `${SITE_BASE}?post=${post.id}`;
+    const ok = await copyToClipboard(url);
+    toast(ok ? 'Link copied to clipboard' : 'Could not copy link', ok ? 'success' : 'error');
+  });
+  if (isAuthor) {
+    $('#editPostBtn')?.addEventListener('click', () => openEditor(post));
+    $('#deletePostBtn')?.addEventListener('click', async () => {
+      if (!confirm('Delete this article permanently?')) return;
+      const { error } = await supabase.from('posts').delete().eq('id', post.id);
+      if (error) return toast(error.message, 'error');
+      toast('Article deleted'); show('home'); loadPosts();
+    });
+  }
+  if (state.profile?.blog_theme?.preset) applyThemeTemplate(state.profile.blog_theme.preset);
+
+  // ★ THIS is the fix — sets fbState.postId + loads existing comments
+  loadFeedback(post.id);
+}
   // Track page view
   trackPageView(post.id);
 
@@ -1491,69 +1551,38 @@ async function openArticle(id) {
   }
   if (state.profile?.blog_theme?.preset) applyThemeTemplate(state.profile.blog_theme.preset);
 
-  // Feedback hooks — inside openArticle, post is defined
-  bindFeedbackStars();
-  loadFeedback(post.id);
+  // Feedback hooks — set post id first, then bind and load
+  fbState.postId = post.id;
+  if (typeof bindFeedbackStars === 'function') bindFeedbackStars();
+  if (typeof loadFeedback === 'function') loadFeedback(post.id);
 }
-
 /* ============================================================
-   ARTICLE FEEDBACK ENGINE — uses existing public.reviews table
+   ARTICLE FEEDBACK ENGINE — comments only (no star rating)
    ============================================================ */
-const fbState = { rating: 0, postId: null };
-
-function renderFbStars(n) {
-  document.querySelectorAll('#starRow .star-btn').forEach(b =>
-    b.classList.toggle('active', +b.dataset.star <= n));
-}
-
-function bindFeedbackStars() {
-  document.querySelectorAll('#starRow .star-btn').forEach(b => {
-    if (b.dataset.bound === '1') return;
-    b.dataset.bound = '1';
-    b.addEventListener('mouseenter', () => renderFbStars(+b.dataset.star));
-    b.addEventListener('mouseleave', () => renderFbStars(fbState.rating));
-    b.addEventListener('click', () => {
-      fbState.rating = +b.dataset.star;
-      renderFbStars(fbState.rating);
-    });
-  });
-}
+const fbState = { postId: null };
 
 async function loadFeedback(postId) {
   fbState.postId = postId;
-  fbState.rating = 0;
-  renderFbStars(0);
   const t = document.getElementById('feedbackText'); if (t) t.value = '';
 
   const { data, error } = await supabase
     .from('reviews')
-    .select('rating,comment,created_at,user_id,profiles(username,avatar_url)')
+    .select('comment,created_at,user_id,profiles(username,avatar_url)')
     .eq('post_id', postId)
     .order('created_at', { ascending: false })
     .limit(20);
 
   const listEl = document.getElementById('feedbackList');
-  const avgEl  = document.getElementById('feedbackAvg');
 
   if (error || !data || !data.length) {
     if (listEl) listEl.innerHTML = '';
-    if (avgEl)  avgEl.textContent = 'Be the first to rate it.';
     return;
   }
 
-  const avg = (data.reduce((s, r) => s + (r.rating || 0), 0) / data.length).toFixed(1);
-  if (avgEl) avgEl.innerHTML = `<svg class="icon"><use href="#i-star"/></svg> ${avg} average · ${data.length} rating${data.length > 1 ? 's' : ''}`;
-
-  const mine = data.find(r => r.user_id === state.user?.id);
-  if (mine) { fbState.rating = mine.rating; renderFbStars(mine.rating); }
-
   if (listEl) listEl.innerHTML = data.map(r => {
-    const stars = Array.from({ length: 5 }, (_, i) =>
-      `<svg class="icon ${i < r.rating ? '' : 'off'}"><use href="#i-star"/></svg>`).join('');
     const name = r.profiles?.username || 'Anonymous';
     return `<div class="fb-item">
       <div class="fb-head">
-        <span class="fb-stars">${stars}</span>
         <span class="fb-name">${esc(name)}</span>
         <span class="fb-date">${fmtDate(r.created_at)}</span>
       </div>
@@ -1566,23 +1595,27 @@ document.addEventListener('click', async (e) => {
   const btn = e.target.closest('#submitFeedback');
   if (!btn) return;
   if (!state.user) return toast('Please sign in to leave feedback.', 'error');
-  if (!fbState.rating) return toast('Pick a star rating first.', 'error');
+
+  // Fallback to URL ?post= if fbState.postId wasn't set
+  const postId = fbState.postId || new URLSearchParams(location.search).get('post');
+  if (!postId) return toast('Could not determine which article to save feedback for.', 'error');
 
   const comment = document.getElementById('feedbackText')?.value.trim() || '';
+  if (!comment) return toast('Write something first.', 'error');
 
   const { error } = await supabase.from('reviews').upsert({
-    post_id: fbState.postId,
+    post_id: postId,
     user_id: state.user.id,
-    rating: fbState.rating,
-    comment: comment || null
+    rating: 5,
+    comment
   }, { onConflict: 'post_id,user_id' });
 
   if (error) return toast('Could not save feedback: ' + error.message, 'error');
   toast('Thanks for your feedback!');
-  const t = document.getElementById('feedbackText'); if (t) t.value = '';
-  await loadFeedback(fbState.postId);
-})};
-
+  document.getElementById('feedbackText').value = '';
+  fbState.postId = postId;
+  await loadFeedback(postId);
+});
   /* ---------- PUBLIC PROFILE ---------- */
   async function openPublicProfile(slug) {
     show('publicprofile');

@@ -2810,21 +2810,21 @@ const COUNTRY_NAMES = {
 
 /* Generate flag emoji from ISO2 code */
 function getFlag(code) {
-  if (!code) return '🌐';
+  if (!code) return '🇵🇰';
   let str = String(code).trim().toUpperCase();
   if (str.length === 3) str = str.slice(0, 2);
-  if (str.length !== 2) return '🌐';
+  if (str.length !== 2) return '🇵🇰';
   
   try {
     return String.fromCodePoint(
       ...[...str].map(c => 0x1F1E6 + (c.charCodeAt(0) - 65))
     );
-  } catch { return '🌐'; }
+  } catch { return '🇵🇰'; }
 }
 
 /* Safely get country name from code, name, or 3-letter code */
 function getCountryName(code) {
-  if (!code) return 'Unknown';
+  if (!code) return 'Pakistan';
   
   const clean = String(code).trim().toUpperCase();
   if (COUNTRY_NAMES[clean]) return COUNTRY_NAMES[clean];

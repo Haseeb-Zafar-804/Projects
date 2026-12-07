@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blog — Inkwell</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+<style>
+:root{
+  --bg:#f8f9fa; --bg-soft:#ffffff; --card:#ffffff; --card-2:#f1f3f4;
+  --border:#dadce0; --text:#202124; --muted:#5f6368;
+  --accent:#f07400; --accent-2:#f8a11f;
+  --blog-accent:#1a73e8; --success:#188038; --danger:#d93025;
+  --radius:12px; --radius-sm:8px;
+  --shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);
+  --shadow-sm:0 1px 2px 0 rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+  --ring:0 0 0 3px rgba(26,115,232,.25);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#202124; --bg-soft:#292a2d; --card:#292a2d; --card-2:#35363a;
+  --border:#5f6368; --text:#e8eaed; --muted:#9aa0a6;
+  --shadow:0 1px 3px rgba(0,0,0,.6),0 4px 8px 3px rgba(0,0,0,.35);
+  --shadow-sm:0 1px 2px 0 rgba(0,0,0,.5),0 1px 3px 1px rgba(0,0,0,.3);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html::-webkit-scrollbar{width:12px}
+html::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+
+body{
+  margin:0;min-height:100vh;
+  background:var(--bg);color:var(--text);
+  font-family:var(--font);font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition:background .2s,color .2s;
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font-family:inherit;color:inherit;cursor:pointer}
+::selection{background:rgba(26,115,232,.25)}
+
+.icon{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none}
+.icon-sm{width:16px;height:16px}
+
+.container{width:min(1080px,92vw);margin-inline:auto}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+.brand-mark{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 6px 18px rgba(249,115,22,.35);
+}
+.brand-text{transition:color .2s}
+.brand:hover .brand-text{color:var(--accent)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  border:none;background:transparent;color:var(--muted);transition:all .15s;
+}
+.icon-btn:hover{background:var(--card-2);color:var(--text)}
+.icon-btn:focus-visible{outline:none;box-shadow:var(--ring)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 18px;border-radius:6px;border:1px solid transparent;
+  font-size:14px;font-weight:500;white-space:nowrap;
+  transition:background .15s,border-color .15s,transform .1s,box-shadow .15s;
+  background:transparent;color:var(--text);
+}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:var(--shadow-sm)}
+.btn-primary:hover{background:#d66400}
+.btn-ghost{border-color:var(--border);background:var(--card);color:var(--text)}
+.btn-ghost:hover{background:var(--card-2);border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:6px 12px;font-size:13px}
+
+main{padding:32px 0 80px;min-height:calc(100vh - 64px - 80px)}
+
+/* LOADING */
+.loading-wrap{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 20px;gap:18px;color:var(--muted);
+}
+.spinner{
+  width:44px;height:44px;border-radius:50%;
+  border:3px solid var(--border);border-top-color:var(--accent);
+  animation:spin .9s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-wrap p{margin:0;font-size:14px}
+
+/* ERROR */
+.error-wrap{
+  max-width:520px;margin:60px auto;text-align:center;padding:40px 28px;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+}
+.error-wrap .error-icon{
+  width:64px;height:64px;border-radius:50%;margin:0 auto 18px;
+  background:rgba(217,48,37,.1);color:var(--danger);
+  display:grid;place-items:center;
+}
+.error-wrap .error-icon .icon{width:32px;height:32px}
+.error-wrap h1{margin:0 0 8px;font-size:22px;font-weight:500}
+.error-wrap p{margin:0 0 24px;color:var(--muted);font-size:14.5px;line-height:1.6}
+
+/* BANNER + PROFILE CARD */
+.banner{
+  width:100%;height:min(220px,32vw);border-radius:var(--radius);
+  overflow:hidden;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  position:relative;margin-bottom:-70px;box-shadow:var(--shadow-sm);
+}
+.banner img{width:100%;height:100%;object-fit:cover}
+.banner::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.25));
+  pointer-events:none;
+}
+.profile-card{
+  position:relative;z-index:2;
+  display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;
+  padding:24px 28px;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);margin:0 16px;
+}
+.profile-avatar{
+  width:110px;height:110px;border-radius:50%;
+  display:grid;place-items:center;background:var(--accent);color:#fff;
+  font-size:38px;font-weight:600;letter-spacing:-1px;
+  overflow:hidden;flex:0 0 auto;border:4px solid var(--card);
+  box-shadow:var(--shadow-sm);margin-top:-58px;
+}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-info{flex:1;min-width:0}
+.profile-info h1{margin:0 0 4px;font-size:26px;letter-spacing:-.5px;font-weight:600}
+.profile-info .username{display:inline-block;font-size:13.5px;color:var(--muted);margin-bottom:10px}
+.profile-info p{
+  margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.6;max-width:640px;
+}
+.share-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:500;
+  background:rgba(26,115,232,.08);color:var(--blog-accent);
+  border:none;transition:background .15s;
+}
+.share-chip:hover{background:rgba(26,115,232,.15)}
+.profile-stats{display:flex;gap:26px;flex-wrap:wrap;margin-left:auto}
+.stat{text-align:center}
+.stat b{display:block;font-size:22px;font-weight:600;letter-spacing:-.5px;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+
+/* SECTION HEAD */
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;margin:40px 16px 20px;flex-wrap:wrap;
+}
+.section-head h2{
+  font-size:20px;font-weight:600;margin:0;
+  display:flex;align-items:center;gap:9px;letter-spacing:-.2px;
+}
+.section-head h2 .icon{color:var(--accent)}
+.section-head .count{font-size:13px;color:var(--muted);font-weight:500}
+
+/* POST GRID */
+.post-grid{display:flex;flex-direction:column;gap:14px;padding:0 16px}
+.post-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);overflow:hidden;cursor:pointer;
+  display:flex;flex-direction:row;align-items:center;gap:18px;
+  padding:18px 22px;min-height:80px;
+  transition:background .12s,border-color .15s,box-shadow .15s,transform .12s;
+}
+.post-card:hover{
+  background:var(--card-2);
+  border-color:color-mix(in srgb,var(--border) 60%,var(--accent));
+  box-shadow:var(--shadow-sm);transform:translateY(-1px);
+}
+.post-cover{
+  width:60px;height:60px;border-radius:6px;
+  background:var(--card-2);border:1px solid var(--border);
+  display:grid;place-items:center;color:var(--muted);
+  font-size:26px;font-weight:500;flex:0 0 auto;overflow:hidden;
+  text-transform:uppercase;line-height:1;transition:border-color .15s,color .15s;
+}
+.post-cover img{width:100%;height:100%;object-fit:cover}
+.post-card:hover .post-cover{border-color:var(--accent);color:var(--accent)}
+.post-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.post-title{
+  font-size:16px;font-weight:600;line-height:1.35;margin:0;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.post-excerpt{
+  font-size:13.5px;color:var(--muted);line-height:1.5;margin:0;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+}
+.post-meta{
+  display:flex;align-items:center;gap:8px;
+  font-size:12.5px;color:var(--muted);flex-wrap:wrap;
+}
+.post-meta .status{
+  padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;
+  background:rgba(52,168,83,.12);color:var(--success);
+}
+.meta-sep{
+  margin-left:auto;display:flex;align-items:center;gap:10px;
+  font-size:12.5px;color:var(--muted);flex:0 0 auto;
+}
+.meta-sep .stat-item{display:flex;align-items:center;gap:4px}
+.meta-sep .stat-item .icon{width:14px;height:14px}
+
+/* EMPTY */
+.empty{
+  text-align:center;padding:64px 24px;margin:0 16px;
+  border:1px dashed var(--border);border-radius:var(--radius);
+  background:var(--card);color:var(--muted);
+}
+.empty .icon{width:48px;height:48px;color:var(--border);margin-bottom:14px}
+.empty h3{margin:0 0 6px;color:var(--text);font-size:17px;font-weight:500}
+.empty p{margin:0;font-size:14px}
+
+/* READER */
+.reader{max-width:760px;margin:0 auto;padding:0 16px;animation:fadeUp .3s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;color:var(--muted);
+  background:none;border:none;font-size:14px;font-weight:500;
+  padding:8px 0;margin-bottom:20px;transition:color .15s;
+}
+.back-btn:hover{color:var(--accent)}
+.reader h1{
+  font-size:clamp(28px,4.4vw,40px);line-height:1.2;
+  letter-spacing:-.6px;margin:0 0 20px;font-weight:600;
+}
+.reader-meta{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding-bottom:22px;margin-bottom:28px;
+  border-bottom:1px solid var(--border);color:var(--muted);font-size:13.5px;
+}
+.reader-meta .who{display:flex;align-items:center;gap:9px;color:var(--text);font-weight:500}
+.reader-meta .mini-avatar{
+  width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;background:var(--accent);color:#fff;
+  font-size:10px;font-weight:600;overflow:hidden;
+}
+.reader-meta .mini-avatar img{width:100%;height:100%;object-fit:cover}
+.reader-hero{
+  border-radius:var(--radius);overflow:hidden;
+  margin-bottom:32px;height:min(400px,44vw);background:var(--accent);
+}
+.reader-hero img{width:100%;height:100%;object-fit:cover}
+.reader-content{font-size:17px;line-height:1.8;color:var(--text)}
+.reader-content p{margin:0 0 24px}
+.reader-content h1{font-size:1.8em;margin:.8em 0 .5em;font-weight:600}
+.reader-content h2{font-size:1.4em;margin:.8em 0 .5em;font-weight:600}
+.reader-content h3{font-size:1.15em;margin:.8em 0 .5em;font-weight:600}
+.reader-content ul,.reader-content ol{padding-left:28px;margin:0 0 24px}
+.reader-content blockquote{
+  margin:24px 0;padding:16px 22px;
+  border-left:4px solid var(--blog-accent);
+  background:var(--card-2);border-radius:0 8px 8px 0;
+  color:var(--muted);font-size:1.02em;
+}
+.reader-content a{color:var(--blog-accent);text-decoration:underline}
+.reader-content img{max-width:100%;border-radius:8px;margin:16px 0}
+.reader-content code{
+  background:var(--card-2);padding:2px 6px;border-radius:4px;
+  font-family:'JetBrains Mono',monospace;font-size:.9em;
+}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:24px 0;color:var(--muted);font-size:13px;background:var(--bg);
+}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer-inner .brand{font-size:14px}
+.footer-inner .brand-mark{width:28px;height:28px;border-radius:8px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,120%);
+  z-index:200;display:flex;align-items:center;gap:11px;
+  padding:13px 20px;border-radius:6px;background:#323232;
+  font-size:14px;color:#fff;opacity:0;transition:all .3s ease;
+  max-width:min(360px,90vw);box-shadow:0 6px 24px rgba(0,0,0,.3);
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.success .icon{color:#81c995}
+.toast.error .icon{color:#f28b82}
+
+@media(max-width:720px){
+  .profile-card{padding:20px;margin:0 8px;gap:16px}
+  .profile-avatar{width:88px;height:88px;font-size:30px;margin-top:-44px}
+  .profile-info h1{font-size:22px}
+  .profile-stats{margin-left:0;width:100%;justify-content:space-around;padding-top:14px;border-top:1px solid var(--border)}
+  .post-grid{padding:0 8px}
+  .post-card{padding:14px 16px;gap:14px}
+  .post-cover{width:48px;height:48px;font-size:20px}
+  .post-title{font-size:15px;white-space:normal}
+  .meta-sep{display:none}
+  .section-head{margin:32px 8px 16px}
+  .container{width:94vw}
+  .reader-content{font-size:16px}
+}
+@media(max-width:480px){
+  .topbar-inner{height:56px}
+  .brand-text{display:none}
+  .post-cover{width:40px;height:40px;font-size:16px}
+  .error-wrap{margin:40px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ICON SPRITE -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-feather" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+</svg>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="blog.html">
+      <span class="brand-mark"><svg class="icon"><use href="#i-feather"/></svg></span>
+      <span class="brand-text">Inkwell</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggle" title="Toggle theme">
+        <svg class="icon" id="themeIcon"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn-ghost btn-sm" href="blog.html">Open app</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- LOADING -->
+    <div id="loadingState" class="loading-wrap">
+      <div class="spinner"></div>
+      <p>Loading blog…</p>
+    </div>
+
+    <!-- ERROR -->
+    <div id="errorState" class="error-wrap" style="display:none">
+      <div class="error-icon"><svg class="icon"><use href="#i-alert"/></svg></div>
+      <h1>Blog not found</h1>
+      <p id="errorMsg">The link you followed may be broken, or the blog was removed.</p>
+      <a class="btn btn-primary" href="blog.html">
+        <svg class="icon"><use href="#i-arrow-left"/></svg> Back to Inkwell
+      </a>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profileView" style="display:none">
+      <div class="banner" id="banner"></div>
+
+      <div class="profile-card">
+        <div class="profile-avatar" id="profileAvatar"></div>
+        <div class="profile-info">
+          <h1 id="profileName"></h1>
+          <span class="username" id="profileUsername"></span>
+          <p id="profileBio"></p>
+          <button class="share-chip" id="copyLinkBtn">
+            <svg class="icon icon-sm"><use href="#i-link"/></svg>
+            <span id="copyLinkLabel">Copy blog link</span>
+          </button>
+        </div>
+        <div class="profile-stats">
+          <div class="stat"><b id="statPosts">0</b><span>Posts</span></div>
+          <div class="stat"><b id="statViews">0</b><span>Views</span></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2><svg class="icon"><use href="#i-book"/></svg> Articles</h2>
+        <span class="count" id="postCount">0 posts</span>
+      </div>
+
+      <div class="post-grid" id="postGrid"></div>
+      <div class="empty" id="emptyState" style="display:none">
+        <svg class="icon"><use href="#i-book"/></svg>
+        <h3>No articles yet</h3>
+        <p>This writer hasn't published anything.</p>
+      </div>
+    </div>
+
+    <!-- READER -->
+    <div id="readerView" class="reader" style="display:none"></div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div class="brand">
+      <span class="brand-mark"><svg class="icon"><use href="#i-feather"/></svg></span>
+      <span>Inkwell</span>
+    </div>
+    <span>Shared blog page · Powered by Inkwell</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"><svg class="icon"><use href="#i-check"/></svg><span id="toastText">Done</span></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL      = 'https://baimniauixmfirjaecdz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_AZbxsqHmFKAOWhah2f1wVQ_8sWNtMKL';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ---------- THEME ---------- */
+(function initTheme() {
+  const saved = localStorage.getItem('inkwell-theme') || 'dark';
+  document.documentElement.dataset.theme = saved;
+  updateIcon(saved);
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = cur;
+    localStorage.setItem('inkwell-theme', cur);
+    updateIcon(cur);
+  });
+  function updateIcon(theme) {
+    document.querySelector('#themeIcon use')
+      ?.setAttribute('href', theme === 'dark' ? '#i-moon' : '#i-sun');
+  }
+})();
+
+/* ---------- TOAST ---------- */
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.classList.toggle('error', isErr);
+  t.classList.toggle('success', !isErr);
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- HELPERS ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const initials = n => (n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+const fmtDate  = iso => iso ? new Date(iso).toLocaleDateString(undefined,
+  { month:'short', day:'numeric', year:'numeric' }) : '';
+const stripHtml = html => {
+  const d = document.createElement('div'); d.innerHTML = html || '';
+  return (d.textContent || '').trim();
+};
+
+/* ---------- STATE ---------- */
+const state = { profile: null, posts: [], slug: null };
+
+/* ---------- BOOT ---------- */
+document.addEventListener('DOMContentLoaded', boot);
+
+async function boot() {
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('u') || params.get('user');
+  if (!slug) return showError('No blog was specified in the URL.');
+  state.slug = slug;
+
+  try {
+    /* 1. Profile — try slug, then username */
+    let { data: profile, error: pErr } = await supabase
+      .from('profiles').select('*').eq('slug', slug).maybeSingle();
+    if (pErr) throw pErr;
+
+    if (!profile) {
+      const { data: byUser, error: uErr } = await supabase
+        .from('profiles').select('*').eq('username', slug).maybeSingle();
+      if (uErr) throw uErr;
+      profile = byUser;
+    }
+    if (!profile) return showError('This blog does not exist or was removed.');
+    state.profile = profile;
+
+    /* 2. Posts */
+    const { data: posts, error: postsErr } = await supabase
+      .from('posts').select('*')
+      .eq('author_id', profile.id)
+      .eq('published', true)
+      .order('created_at', { ascending: false });
+    if (postsErr) throw postsErr;
+    state.posts = posts || [];
+
+    /* 3. Render */
+    renderProfile();
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('profileView').style.display = 'block';
+    document.title = `${profile.display_name || profile.username || 'Blog'} — Inkwell`;
+
+    /* 4. Deep-link */
+    const postId = params.get('post');
+    if (postId) {
+      const p = state.posts.find(x => x.id === postId);
+      if (p) openReader(p);
+    }
+  } catch (err) {
+    console.error(err);
+    showError('Something went wrong while loading this blog.');
+  }
+}
+
+/* ---------- RENDER PROFILE ---------- */
+function renderProfile() {
+  const p = state.profile;
+
+  const banner = document.getElementById('banner');
+  if (p.banner_url) banner.innerHTML = `<img src="${esc(p.banner_url)}" alt="">`;
+  else banner.style.background = 'linear-gradient(135deg,var(--accent),var(--accent-2))';
+
+  const av = document.getElementById('profileAvatar');
+  av.innerHTML = p.avatar_url
+    ? `<img src="${esc(p.avatar_url)}" alt="">`
+    : initials(p.display_name || p.username);
+
+  document.getElementById('profileName').textContent = p.display_name || p.username || 'Anonymous';
+  document.getElementById('profileUsername').textContent = p.username ? `@${p.username}` : '';
+  document.getElementById('profileBio').textContent = p.bio || 'No bio yet.';
+  document.getElementById('statPosts').textContent = state.posts.length;
+  document.getElementById('statViews').textContent = p.view_count || 0;
+
+  document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+    const url = `${location.origin}${location.pathname}?u=${encodeURIComponent(state.slug)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      document.getElementById('copyLinkLabel').textContent = 'Copied!';
+      showToast('Blog link copied');
+      setTimeout(() => document.getElementById('copyLinkLabel').textContent = 'Copy blog link', 1800);
+    } catch {
+      prompt('Copy this link:', url);
+    }
+  });
+
+  document.getElementById('postCount').textContent =
+    `${state.posts.length} post${state.posts.length === 1 ? '' : 's'}`;
+
+  if (state.posts.length === 0) {
+    document.getElementById('emptyState').style.display = 'block';
+    return;
+  }
+
+  const grid = document.getElementById('postGrid');
+  grid.innerHTML = state.posts.map(post => {
+    const title   = esc(post.title || 'Untitled');
+    const excerpt = esc(stripHtml(post.content).slice(0, 140));
+    const cover   = post.cover_url
+      ? `<img src="${esc(post.cover_url)}" alt="">`
+      : title.charAt(0).toUpperCase();
+    return `
+      <article class="post-card" data-post-id="${esc(post.id)}">
+        <div class="post-cover">${cover}</div>
+        <div class="post-body">
+          <h3 class="post-title">${title}</h3>
+          <p class="post-excerpt">${excerpt}</p>
+          <div class="post-meta">
+            <span class="status">Published</span>
+            <span>·</span>
+            <span>${fmtDate(post.created_at)}</span>
+            <div class="meta-sep">
+              <span class="stat-item"><svg class="icon"><use href="#i-clock"/></svg> 3 min</span>
+              <span class="stat-item"><svg class="icon"><use href="#i-eye"/></svg> ${post.views || 0}</span>
+            </div>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  grid.querySelectorAll('.post-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const post = state.posts.find(x => x.id === card.dataset.postId);
+      if (post) openReader(post);
+    });
+  });
+}
+
+/* ---------- READER ---------- */
+function openReader(post) {
+  document.getElementById('profileView').style.display = 'none';
+  const reader = document.getElementById('readerView');
+  reader.style.display = 'block';
+
+  const p = state.profile;
+  const name = p.display_name || p.username || 'Anonymous';
+  const avHtml = p.avatar_url
+    ? `<img src="${esc(p.avatar_url)}" alt="">`
+    : initials(name);
+
+  reader.innerHTML = `
+    <button class="back-btn" id="backBtn">
+      <svg class="icon"><use href="#i-arrow-left"/></svg> Back to blog
+    </button>
+    <h1>${esc(post.title || 'Untitled')}</h1>
+    <div class="reader-meta">
+      <span class="who">
+        <span class="mini-avatar">${avHtml}</span>${esc(name)}
+      </span>
+      <span>·</span>
+      <span>${fmtDate(post.created_at)}</span>
+    </div>
+    ${post.cover_url ? `<div class="reader-hero"><img src="${esc(post.cover_url)}" alt=""></div>` : ''}
+    <div class="reader-content">${post.content || '<p>(No content)</p>'}</div>
+  `;
+
+  document.getElementById('backBtn').addEventListener('click', () => {
+    reader.style.display = 'none';
+    document.getElementById('profileView').style.display = 'block';
+    history.replaceState(null, '', `?u=${encodeURIComponent(state.slug)}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  history.replaceState(null, '',
+    `?u=${encodeURIComponent(state.slug)}&post=${encodeURIComponent(post.id)}`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.title = `${post.title} — ${name}`;
+}
+
+/* ---------- ERROR ---------- */
+function showError(msg) {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('profileView').style.display = 'none';
+  document.getElementById('errorState').style.display = 'block';
+  document.getElementById('errorMsg').textContent = msg;
+}
+</script>
+</body>
+</html>
